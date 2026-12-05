@@ -1,0 +1,35 @@
+// Guards the site's rules: static HTML only, no tracking, no third-party requests.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const root = new URL('../docs/', import.meta.url);
+const read = (f) => readFileSync(new URL(f, root), 'utf8');
+const pages = ['index.html', 'impressum.html', 'datenschutz.html'];
+
+test('CNAME points to nexar.games', () => {
+  assert.equal(read('CNAME').trim(), 'nexar.games');
+});
+
+for (const page of pages) {
+  test(`${page}: German, no scripts, no external resources`, () => {
+    const html = read(page);
+    assert.match(html, /<html lang="de">/);
+    assert.doesNotMatch(html, /<script|<iframe|cookie\s*=/i);
+    // Every loaded resource stays on this site — no fonts, CDNs or trackers. Plain <a> links may leave.
+    for (const [, url] of html.matchAll(/(?:src="|<link[^>]*href=")([^"]+)"/g)) {
+      assert.doesNotMatch(url, /^(https?:)?\/\//, `external URL in ${page}: ${url}`);
+    }
+  });
+
+  test(`${page}: internal links resolve`, () => {
+    for (const [, url] of read(page).matchAll(/href="(\/[^"#]*)"/g)) {
+      const file = url === '/' ? 'index.html' : url.slice(1);
+      assert.ok(existsSync(new URL(file, root)), `${page} links to missing ${url}`);
+    }
+  });
+}
+
+test('Impressum has no placeholders left', { todo: 'fill in before DNS goes live' }, () => {
+  assert.doesNotMatch(read('impressum.html'), /\[[A-ZÄÖÜ][^\]]*\]/);
+});
