@@ -32,6 +32,6 @@ npm run serve    # preview at http://localhost:8080
 
 No cookies, no analytics, no third-party requests. No names, photos or locations of team members. Only GitHub's server logs see visitor IPs; the privacy page says so.
 
-## Open
+## Legal
 
-- Impressum: fill in the responsible adult (name, postal address, e-mail). `npm test` lists it as TODO until then.
+Solytics GmbH is the provider named in the Impressum and the controller on the privacy page.

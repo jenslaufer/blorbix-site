@@ -41,6 +41,9 @@ test('style.css: self-hosted font, no external URLs', () => {
   assert.ok(existsSync(new URL('fonts/OFL.txt', root)), 'font licence must ship with the font');
 });
 
-test('Impressum has no placeholders left', { todo: 'fill in before DNS goes live' }, () => {
-  assert.doesNotMatch(read('impressum.html'), /\[[A-ZÄÖÜ][^\]]*\]/);
+test('Impressum: no placeholders, names the company and its register entry', () => {
+  const html = read('impressum.html');
+  assert.doesNotMatch(html, /\[[A-ZÄÖÜ][^\]]*\]/);
+  // § 5 DDG for a GmbH: legal form, representative, register, contact.
+  for (const part of [/GmbH/, /Vertreten durch/, /HRB \d+/, /mailto:/]) assert.match(html, part);
 });
