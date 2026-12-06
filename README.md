@@ -1,6 +1,6 @@
 # nexar.games
 
-Placeholder site for **NEXAR Studios**, a game-dev team of young teens building Roblox and web games.
+Placeholder site for **NEXAR Studios**, a small family game-dev team building Roblox and web games.
 
 ## Structure
 
@@ -9,8 +9,10 @@ Placeholder site for **NEXAR Studios**, a game-dev team of young teens building 
 | `docs/index.html` | Landing page |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
 | `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, no tracking) |
+| `docs/style.css` | Design: night blue `#15122e`, yellow `#ffe14d`, red `#ff4d5e` |
+| `docs/fonts/` | Rubik (variable, latin subset), self-hosted with its OFL licence |
 | `docs/CNAME` | Custom domain for GitHub Pages |
-| `test/site.test.mjs` | Checks: German, no scripts/cookies, no external resources, links resolve, Impressum filled |
+| `test/site.test.mjs` | Checks: German, no scripts/cookies, no external resources, self-hosted font, links resolve, Impressum filled |
 
 ## Develop
 

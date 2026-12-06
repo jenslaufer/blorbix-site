@@ -30,6 +30,17 @@ for (const page of pages) {
   });
 }
 
+test('style.css: self-hosted font, no external URLs', () => {
+  const css = read('style.css');
+  assert.doesNotMatch(css, /url\(\s*["']?(https?:)?\/\//, 'external URL in style.css');
+  assert.doesNotMatch(css, /@import/);
+  for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+    assert.ok(existsSync(new URL(url, root)), `style.css links to missing ${url}`);
+  }
+  assert.match(css, /@font-face/);
+  assert.ok(existsSync(new URL('fonts/OFL.txt', root)), 'font licence must ship with the font');
+});
+
 test('Impressum has no placeholders left', { todo: 'fill in before DNS goes live' }, () => {
   assert.doesNotMatch(read('impressum.html'), /\[[A-ZÄÖÜ][^\]]*\]/);
 });
