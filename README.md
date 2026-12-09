@@ -1,6 +1,6 @@
-# nexar.games
+# blorbix.games
 
-Placeholder site for **NEXAR Studios**, a small family game-dev team building Roblox and web games.
+Placeholder site for **Blorbix Games**, a small family game-dev team building Roblox and web games.
 
 ## Structure
 
@@ -24,9 +24,11 @@ npm run serve    # preview at http://localhost:8080
 ## Deploy
 
 1. GitHub repo → Settings → Pages → Deploy from branch `main`, folder `/docs`.
-2. Verify `nexar.games` under the account's Pages settings (Settings → Pages → Verified domains) to block domain takeover.
-3. DNS: `namecheap-domain.sh github-pages nexar.games` (toolkit:namecheap).
+2. Verify `blorbix.games` under the account's Pages settings (Settings → Pages → Verified domains) to block domain takeover.
+3. DNS: `namecheap-domain.sh github-pages blorbix.games` (toolkit:namecheap).
 4. Once the certificate is issued: enable "Enforce HTTPS".
+
+The old name `nexar.games` (registered until 2027-12-05, no auto-renew) answers with a 301 to `https://blorbix.games` through Namecheap URL redirect records. `play.nexar.games` still points at GitHub Pages for the `nexar-play` repo.
 
 ## Privacy
 

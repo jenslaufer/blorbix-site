@@ -7,9 +7,17 @@ const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
 const pages = ['index.html', 'impressum.html', 'datenschutz.html'];
 
-test('CNAME points to nexar.games', () => {
-  assert.equal(read('CNAME').trim(), 'nexar.games');
+test('CNAME points to blorbix.games', () => {
+  assert.equal(read('CNAME').trim(), 'blorbix.games');
 });
+
+for (const page of pages) {
+  test(`${page}: brand is Blorbix Games, old name gone`, () => {
+    const html = read(page);
+    assert.match(html, /<title>[^<]*Blorbix Games[^<]*<\/title>/);
+    assert.doesNotMatch(html, /nexar/i);
+  });
+}
 
 for (const page of pages) {
   test(`${page}: German, no scripts, no external resources`, () => {
