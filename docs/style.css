@@ -78,7 +78,7 @@ body {
 
 .wordmark {
   font-weight: 900;
-  font-size: clamp(4rem, 19vw, 18.75rem);
+  font-size: clamp(3rem, 13.5vw, 13.4rem); /* 7 letters at the width the 5-letter wordmark had */
   line-height: 0.85;
   color: var(--yellow);
 }

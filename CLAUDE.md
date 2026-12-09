@@ -1,4 +1,4 @@
-# nexar.games
+# blorbix.games
 
 Details: [README.md](README.md).
 
@@ -13,4 +13,4 @@ Details: [README.md](README.md).
 - No scripts, cookies, trackers, or third-party resources (fonts, CDNs). `npm test` enforces this. Why: the privacy page promises it.
 - No personal data of team members beyond the Impressum: no names, photos, places, school. Why: a minor is on the team.
 - Impressum names Solytics GmbH and its managing director, nobody else. Why: the company is the legal provider; its data is public already.
-- DNS: only via `toolkit:namecheap` (`namecheap-domain.sh github-pages nexar.games` or `namecheap-add-host.sh`), never raw `setHosts`. Why: setHosts replaces the whole zone.
+- DNS: only via `toolkit:namecheap` (`namecheap-domain.sh github-pages blorbix.games` or `namecheap-add-host.sh`), never raw `setHosts`. Why: setHosts replaces the whole zone.

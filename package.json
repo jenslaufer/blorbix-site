@@ -1,9 +1,9 @@
 {
-  "name": "nexar-games",
+  "name": "blorbix-games",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.mjs\"",
     "serve": "python3 -m http.server -d docs 8080"
   }
 }
