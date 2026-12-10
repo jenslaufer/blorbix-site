@@ -31,9 +31,9 @@
         <button class="button" type="submit">Anmelden</button>
         <input class="hp" type="text" name="hp" aria-hidden="true" tabindex="-1" autocomplete="off">
       </form>
-      <noscript><p><a class="button" href="https://play.blorbix.games/news/">Anmeldung auf play.blorbix.games</a></p></noscript>
+      <noscript><p>Die Anmeldung braucht JavaScript.</p></noscript>
       <p id="signup-msg" class="msg" role="status" aria-live="polite"></p>
-      <p class="fine">Erst nach deiner Bestätigung tragen wir dich ein. Abmelden geht mit jeder Mail. Details in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      <p class="fine">Erst nach deiner Bestätigung tragen wir dich ein. Abmelden geht mit jeder Newsletter-Mail. Details in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
     </section>
 
     <section class="shelf" aria-labelledby="games">
@@ -86,11 +86,12 @@
         fetch('https://auth.solytics.de/t/blorbix/marketing/public/lead-capture', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: form.email.value.trim(), name: '', segment: 'blorbix-news', hp: form.hp.value })
+          body: JSON.stringify({ email: form.email.value.trim(), name: '', segment: 'blorbix-news', hp: form.hp.value }),
+          signal: AbortSignal.timeout(15000)
         }).then(function (r) {
           if (r.ok) {
             form.hidden = true;
-            msg.textContent = 'Fast geschafft \u2013 bitte best\u00e4tige die Mail, die wir dir gerade geschickt haben. Die Mail ist auf Englisch.';
+            msg.textContent = 'Fast geschafft \u2013 falls du noch nicht eingetragen bist, bekommst du gleich eine Mail mit einem Best\u00e4tigungslink. Die Mail ist auf Englisch.';
             return;
           }
           btn.disabled = false;

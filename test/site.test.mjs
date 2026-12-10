@@ -59,7 +59,7 @@ test('sign-up script: only our endpoint, segment blorbix-news, no other URL', ()
   assert.doesNotMatch(js, /document\.cookie|localStorage|sessionStorage|import\(|XMLHttpRequest|sendBeacon/);
 });
 
-test('sign-up form: email, 16+ checkbox, button, honeypot, fallback link, small print', () => {
+test('sign-up form: email, 16+ checkbox, button, honeypot, no-JS note, small print', () => {
   const html = read('index.html');
   const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
   const tag = (re) => form.match(re)?.[0] ?? '';
@@ -71,7 +71,7 @@ test('sign-up form: email, 16+ checkbox, button, honeypot, fallback link, small 
   assert.match(form, /<button[^>]*>Anmelden<\/button>/);
   const hp = tag(/<input[^>]*name="hp"[^>]*>/);
   for (const a of ['aria-hidden="true"', 'tabindex="-1"', 'autocomplete="off"']) assert.ok(hp.includes(a), `honeypot misses ${a}`);
-  assert.match(html, /<noscript>[\s\S]*Anmeldung auf play\.blorbix\.games[\s\S]*<\/noscript>/);
+  assert.match(html, /<noscript>[\s\S]*Die Anmeldung braucht JavaScript[\s\S]*<\/noscript>/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /Erst nach deiner Bestätigung tragen wir dich ein\.[\s\S]*href="\/datenschutz\.html"/);
 });
@@ -103,11 +103,9 @@ test('Impressum: no placeholders, names the company and its register entry', () 
 // Hub page (Task 1)
 const PLAY = 'https://play.blorbix.games';
 
-test('index: links Snooze and the sign-up page; no dead link to One More Bag', () => {
+test('index: links Snooze; no dead link to One More Bag', () => {
   const html = read('index.html');
-  for (const path of ['/snooze/', '/news/']) {
-    assert.ok(html.includes(`href="${PLAY}${path}"`), `index misses link to ${path}`);
-  }
+  assert.ok(html.includes(`href="${PLAY}/snooze/"`), 'index misses link to /snooze/');
   // Interim until launch 16.12.
   assert.ok(!html.includes(`${PLAY}/one-more-bag/`), 'index links to unreleased /one-more-bag/');
 });
