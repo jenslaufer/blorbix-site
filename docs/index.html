@@ -3,25 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blorbix Games – Games in Entwicklung</title>
-  <meta name="description" content="Blorbix Games baut eigene Spiele für Roblox und das Web. Hier erscheinen bald die ersten Projekte.">
+  <title>Blorbix Games – Kleine Spiele für den Browser</title>
+  <meta name="description" content="Blorbix Games baut eigene Spiele, die du direkt im Browser spielst: gratis und ohne Anmeldung. Hier findest du alle Spiele.">
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
-<body>
-  <main class="hero">
-    <h1>
-      <span class="wordmark">BLORBIX</span>
-      <span class="studios">Games</span>
-    </h1>
-    <p class="slogan">Wir bauen eigene Spiele – für Roblox und das Web.</p>
-    <p class="sticker">Bald<br>geht’s los</p>
+<body class="hub">
+  <header class="hero">
+    <div class="hero-text">
+      <h1>
+        <span class="wordmark">BLORBIX</span>
+        <span class="studios">Games</span>
+      </h1>
+      <p class="lead">Wir bauen kleine Spiele, die du direkt im Browser spielst. Du brauchst keine Anmeldung und nichts zu installieren.</p>
+    </div>
+    <div class="peek"><img src="/img/sprout.svg" alt="Sprout, das Maskottchen von Blorbix Games" width="172" height="164"></div>
+  </header>
+
+  <main>
+    <section class="shelf" aria-labelledby="games">
+      <h2 id="games">Unsere Spiele</h2>
+      <div class="cards">
+        <article class="card card-bag">
+          <img src="/img/one-more-bag.svg" alt="Ein Bus mit Geschenken auf dem Dach vor einer Abendsonne" width="400" height="300">
+          <div class="card-body">
+            <h3><a class="stretch" href="https://play.blorbix.games/one-more-bag/">One More Bag</a></h3>
+            <p>Stapele Taschen, Koffer und Geschenke auf den Bus. Wie hoch kommst du, bevor alles ins Wanken gerät?</p>
+            <p class="meta"><span class="age">Ab 0 Jahren</span> <span class="play">Gratis spielen</span></p>
+          </div>
+        </article>
+
+        <article class="card card-snooze">
+          <img src="/img/snooze.svg" alt="Ein Mensch schläft in einem Bett unter einem Nachthimmel" width="400" height="300">
+          <div class="card-body">
+            <h3><a class="stretch" href="https://play.blorbix.games/snooze/">Snooze</a></h3>
+            <p>Du willst nur noch fünf Minuten schlafen. Wecker, Hahn und sogar ein Vulkan stören dich dabei.</p>
+            <p class="meta"><span class="age">Ab 0 Jahren</span> <span class="play">Gratis spielen</span></p>
+          </div>
+        </article>
+
+        <article class="card card-soon">
+          <div class="soon-art" aria-hidden="true">3</div>
+          <div class="card-body">
+            <h3>Spiel Nr. 3 in Arbeit</h3>
+            <p>Hier erscheint unser nächstes Spiel.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="news" aria-labelledby="news-h">
+      <div>
+        <h2 id="news-h">Neue Spiele per Mail</h2>
+        <p>Wir schreiben dir, wenn ein neues Spiel erscheint. Du bestätigst deine Adresse einmal per Mail und kannst dich jederzeit wieder abmelden.</p>
+      </div>
+      <a class="button" href="https://play.blorbix.games/news/">Zur Anmeldung</a>
+    </section>
   </main>
-  <ul class="band">
-    <li>Roblox-Spiele</li>
-    <li>Webspiele</li>
-    <li>Bald mehr</li>
-  </ul>
+
   <footer>
     <a href="/impressum.html">Impressum</a>
     <a href="/datenschutz.html">Datenschutz</a>

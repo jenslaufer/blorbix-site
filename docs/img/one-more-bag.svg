@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#EEDDBE"/>
+  <rect x="14" y="14" width="372" height="272" fill="#9FC5C7"/>
+  <rect x="14" y="120" width="372" height="60" fill="#F3D9A0"/>
+  <rect x="14" y="150" width="372" height="40" fill="#F0A848" opacity=".55"/>
+  <circle cx="250" cy="170" r="62" fill="#DE9E3E"/>
+  <circle cx="250" cy="170" r="44" fill="#F0A848"/>
+  <path d="M14 196 Q80 150 150 186 T290 178 T386 190 V230 H14Z" fill="#C65D3B"/>
+  <path d="M14 214 Q100 184 190 210 T386 206 V240 H14Z" fill="#A2462A"/>
+  <g fill="#FBF3E4"><path d="M44 62 q10-14 26-6 q12-10 26 2 q14 0 12 12 H40 q-4-6 4-8z"/><path d="M290 44 q8-10 20-4 q10-8 20 2 q10 0 9 9 H286 q-3-5 4-7z"/></g>
+  <rect x="14" y="236" width="372" height="50" fill="#6B5446"/>
+  <g fill="#EEDDBE"><rect x="34" y="258" width="34" height="5"/><rect x="104" y="258" width="34" height="5"/><rect x="174" y="258" width="34" height="5"/><rect x="244" y="258" width="34" height="5"/><rect x="314" y="258" width="34" height="5"/></g>
+  <!-- presents on the roof -->
+  <rect x="104" y="116" width="62" height="46" fill="#C65D3B"/><rect x="130" y="116" width="10" height="46" fill="#F3D9A0"/>
+  <path d="M135 116 q-18-22-6-24 q10 0 6 24 q-4-24 8-22 q12 4-8 22z" fill="#F3D9A0"/>
+  <rect x="162" y="128" width="50" height="34" fill="#1F5C5A"/><rect x="182" y="128" width="9" height="34" fill="#EE7F62"/><rect x="162" y="141" width="50" height="8" fill="#EE7F62"/>
+  <rect x="128" y="76" width="44" height="40" fill="#EE7F62"/><rect x="146" y="76" width="8" height="40" fill="#FBF3E4"/>
+  <path d="M150 76 q-14-18-4-19 q8 0 4 19 q-3-19 6-18 q10 3-6 18z" fill="#FBF3E4"/>
+  <rect x="212" y="138" width="40" height="24" fill="#DE9E3E"/><rect x="228" y="138" width="8" height="24" fill="#C65D3B"/>
+  <!-- bus -->
+  <rect x="70" y="160" width="248" height="68" rx="12" fill="#9FC5C7"/>
+  <rect x="70" y="160" width="248" height="68" rx="12" fill="none" stroke="#3A2A22" stroke-width="4"/>
+  <rect x="70" y="196" width="248" height="10" fill="#EE7F62"/>
+  <rect x="70" y="206" width="248" height="22" fill="#FBF3E4" opacity=".55"/>
+  <g fill="#1F5C5A" stroke="#3A2A22" stroke-width="3"><rect x="84" y="170" width="38" height="24" rx="3"/><rect x="130" y="170" width="38" height="24" rx="3"/><rect x="176" y="170" width="38" height="24" rx="3"/><rect x="222" y="170" width="38" height="24" rx="3"/><rect x="268" y="170" width="38" height="24" rx="3"/></g>
+  <g fill="#3A2A22"><circle cx="124" cy="230" r="19"/><circle cx="268" cy="230" r="19"/></g>
+  <g fill="#EEDDBE"><circle cx="124" cy="230" r="8"/><circle cx="268" cy="230" r="8"/></g>
+  <!-- stamp -->
+  <g transform="rotate(4 340 60)"><rect x="312" y="30" width="52" height="64" fill="#EE7F62" stroke="#FBF3E4" stroke-width="5"/><circle cx="338" cy="58" r="14" fill="#F0A848"/><rect x="322" y="74" width="32" height="6" fill="#C65D3B"/></g>
+</svg>
