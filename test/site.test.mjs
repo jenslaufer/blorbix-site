@@ -51,6 +51,18 @@ test('scripts: exactly one inline script in index.html, none elsewhere, none wit
   }
 });
 
+test('sign-up script: timeout only where the browser has AbortSignal.timeout', () => {
+  // Safari < 16 and Chrome < 103 lack it; an unguarded call leaves the button disabled.
+  const js = scriptsOf(read('index.html'))[0][2];
+  for (const [call] of js.matchAll(/[^\n]*AbortSignal\.timeout\(/g)) {
+    assert.match(call, /AbortSignal\.timeout\s*\?/, `unguarded call: ${call.trim()}`);
+  }
+});
+
+test('datenschutz: score is rounded down to a multiple of 5', () => {
+  assert.match(read('datenschutz.html'), /auf ein Vielfaches von 5 abgerundete Punktzahl/);
+});
+
 test('sign-up script: only our endpoint, segment blorbix-news, no other URL', () => {
   const js = scriptsOf(read('index.html'))[0][2];
   assert.ok(js.includes(ENDPOINT));

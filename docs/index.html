@@ -87,7 +87,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: form.email.value.trim(), name: '', segment: 'blorbix-news', hp: form.hp.value }),
-          signal: AbortSignal.timeout(15000)
+          signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
         }).then(function (r) {
           if (r.ok) {
             form.hidden = true;
