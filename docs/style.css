@@ -188,7 +188,7 @@ h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system
 .news p { margin: 0; max-width: 38rem; }
 .news form { margin-top: 1rem; max-width: 38rem; }
 .news form[hidden] { display: none; }
-.news .row { display: flex; flex-direction: column; gap: 0.75rem; }
+.news form { display: grid; gap: 0.75rem; }
 .news input[type="email"] {
   width: 100%;
   min-height: 3.25rem;
@@ -203,7 +203,7 @@ h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system
 .news input:focus-visible, .news button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .news .button { justify-content: center; border: 0; cursor: pointer; font-family: inherit; }
 .news .button:disabled { opacity: 0.6; cursor: wait; }
-.news .check { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; min-height: 2.75rem; font-weight: 500; }
+.news .check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 500; }
 .news .check input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--bg); }
 .news .msg { margin-top: 0.75rem; font-weight: 600; }
 .news .msg:empty { display: none; }
@@ -212,8 +212,10 @@ h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system
 .sr, .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (min-width: 40rem) {
-  .news .row { flex-direction: row; }
-  .news input[type="email"] { flex: 1; }
+  .news form { grid-template-columns: 1fr auto; column-gap: 0.75rem; }
+  .news .check { grid-column: 1 / -1; grid-row: 1; }
+  .news input[type="email"] { grid-row: 2; }
+  .news .button { grid-row: 2; }
 }
 
 .button {
