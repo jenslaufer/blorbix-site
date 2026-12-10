@@ -6,14 +6,14 @@ Hub site for **Blorbix Games**, a small game-dev team building web games. It lin
 
 | Path | Purpose |
 |------|---------|
-| `docs/index.html` | Hub: Sprout, game shelf (One More Bag "Ab 16.12.", Snooze, placeholder); newsletter block returns with the sign-up (PR #5) |
+| `docs/index.html` | Hub: Sprout, game shelf (One More Bag "Ab 16.12.", Snooze, placeholder), newsletter sign-up form |
 | `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
 | `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, newsletter, One More Bag event counter) |
 | `docs/style.css` | Design: night blue `#15122e`, yellow `#ffe14d`, red `#ff4d5e` |
 | `docs/fonts/` | Rubik (body) and Fredoka (headings, by the Fredoka Project Authors, OFL 1.1): variable woff2, latin subset, self-hosted, licences `OFL.txt` and `OFL-Fredoka.txt` |
 | `docs/CNAME` | Custom domain for GitHub Pages |
-| `test/site.test.mjs` | Checks: German, no scripts/cookies, no external resources, self-hosted font, links resolve, Impressum filled |
+| `test/site.test.mjs` | Checks: German, one inline sign-up script only, no cookies, no external resources, self-hosted font, links resolve, Impressum filled |
 
 ## Develop
 

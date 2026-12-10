@@ -20,10 +20,10 @@ for (const page of pages) {
 }
 
 for (const page of pages) {
-  test(`${page}: German, no scripts, no external resources`, () => {
+  test(`${page}: German, no iframes, no external resources`, () => {
     const html = read(page);
     assert.match(html, /<html lang="de">/);
-    assert.doesNotMatch(html, /<script|<iframe|cookie\s*=/i);
+    assert.doesNotMatch(html, /<iframe|cookie\s*=/i);
     // Every loaded resource stays on this site — no fonts, CDNs or trackers. Plain <a> links may leave.
     for (const [, url] of html.matchAll(/(?:src="|<link[^>]*href=")([^"]+)"/g)) {
       assert.doesNotMatch(url, /^(https?:)?\/\//, `external URL in ${page}: ${url}`);
@@ -37,6 +37,50 @@ for (const page of pages) {
     }
   });
 }
+
+// Sign-up: the one allowed script is inline in index.html and talks only to our Launch Kit endpoint.
+const ENDPOINT = 'https://auth.solytics.de/t/blorbix/marketing/public/lead-capture';
+const scriptsOf = (html) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+
+test('scripts: exactly one inline script in index.html, none elsewhere, none with src', () => {
+  assert.equal(scriptsOf(read('index.html')).length, 1);
+  assert.equal(scriptsOf(read('impressum.html')).length + scriptsOf(read('datenschutz.html')).length, 0);
+  for (const page of pages) {
+    assert.doesNotMatch(read(page), /<script[^>]*\bsrc\s*=/i, `script src in ${page}`);
+    assert.doesNotMatch(read(page), /<script[^>]*\btype\s*=\s*["']module/i);
+  }
+});
+
+test('sign-up script: only our endpoint, segment blorbix-news, no other URL', () => {
+  const js = scriptsOf(read('index.html'))[0][2];
+  assert.ok(js.includes(ENDPOINT));
+  assert.match(js, /blorbix-news/);
+  assert.deepEqual([...new Set(js.match(/https?:\/\/[^\s'"`]+/g))], [ENDPOINT]);
+  assert.doesNotMatch(js, /document\.cookie|localStorage|sessionStorage|import\(|XMLHttpRequest|sendBeacon/);
+});
+
+test('sign-up form: email, 16+ checkbox, button, honeypot, no-JS note, small print', () => {
+  const html = read('index.html');
+  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
+  const tag = (re) => form.match(re)?.[0] ?? '';
+  const email = tag(/<input[^>]*type="email"[^>]*>/);
+  for (const a of ['required', 'autocomplete="email"', 'inputmode="email"', 'placeholder="deine@mail.de"']) assert.ok(email.includes(a), `email field misses ${a}`);
+  const box = tag(/<input[^>]*type="checkbox"[^>]*>/);
+  assert.match(box, /required/);
+  assert.match(form, /Ich bin mindestens 16 Jahre alt/);
+  assert.match(form, /<button[^>]*>Anmelden<\/button>/);
+  const hp = tag(/<input[^>]*name="hp"[^>]*>/);
+  for (const a of ['aria-hidden="true"', 'tabindex="-1"', 'autocomplete="off"']) assert.ok(hp.includes(a), `honeypot misses ${a}`);
+  assert.match(html, /<noscript>[\s\S]*Die Anmeldung braucht JavaScript[\s\S]*<\/noscript>/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /Erst nach deiner Bestätigung tragen wir dich ein\.[\s\S]*href="\/datenschutz\.html"/);
+});
+
+test('index: sign-up block sits between hero and game shelf', () => {
+  const html = read('index.html');
+  const at = (s) => html.indexOf(s);
+  assert.ok(at('</header>') < at('class="news"') && at('class="news"') < at('class="shelf"'));
+});
 
 test('style.css: self-hosted font, no external URLs', () => {
   const css = read('style.css');
@@ -59,13 +103,11 @@ test('Impressum: no placeholders, names the company and its register entry', () 
 // Hub page (Task 1)
 const PLAY = 'https://play.blorbix.games';
 
-test('index: links Snooze; no dead links to unreleased pages', () => {
+test('index: links Snooze; no dead link to One More Bag', () => {
   const html = read('index.html');
   assert.ok(html.includes(`href="${PLAY}/snooze/"`), 'index misses link to /snooze/');
-  // Interim until launch 16.12. and live sign-up: these pages answer 404.
-  for (const path of ['/one-more-bag/', '/news/']) {
-    assert.ok(!html.includes(`${PLAY}${path}`), `index links to unreleased ${path}`);
-  }
+  // Interim until launch 16.12.
+  assert.ok(!html.includes(`${PLAY}/one-more-bag/`), 'index links to unreleased /one-more-bag/');
 });
 
 test('index: game cards show age label; released games "Gratis spielen", One More Bag its date', () => {
