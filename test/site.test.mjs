@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'impressum.html', 'datenschutz.html'];
+const pages = ['index.html', 'firmen/index.html', 'impressum.html', 'datenschutz.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -25,14 +25,14 @@ for (const page of pages) {
     assert.match(html, /<html lang="de">/);
     assert.doesNotMatch(html, /<iframe|cookie\s*=/i);
     // Every loaded resource stays on this site — no fonts, CDNs or trackers. Plain <a> links may leave.
-    for (const [, url] of html.matchAll(/(?:src="|<link[^>]*href=")([^"]+)"/g)) {
+    for (const [, url] of html.matchAll(/(?:src="|<link(?![^>]*rel="canonical")[^>]*href=")([^"]+)"/g)) {
       assert.doesNotMatch(url, /^(https?:)?\/\//, `external URL in ${page}: ${url}`);
     }
   });
 
   test(`${page}: internal links resolve`, () => {
     for (const [, url] of read(page).matchAll(/href="(\/[^"#]*)"/g)) {
-      const file = url === '/' ? 'index.html' : url.slice(1);
+      const file = url.endsWith('/') ? `${url.slice(1)}index.html` : url.slice(1);
       assert.ok(existsSync(new URL(file, root)), `${page} links to missing ${url}`);
     }
   });
@@ -42,8 +42,11 @@ for (const page of pages) {
 const ENDPOINT = 'https://auth.solytics.de/t/blorbix/marketing/public/lead-capture';
 const scriptsOf = (html) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 
-test('scripts: exactly one inline script in index.html, none elsewhere, none with src', () => {
-  assert.equal(scriptsOf(read('index.html')).length, 1);
+// Pages with a form carry exactly one inline script; the text pages carry none.
+const FORMS = { 'index.html': 'blorbix-news-de', 'firmen/index.html': 'firmen-edition' };
+
+test('scripts: one inline script per form page, none elsewhere, none with src', () => {
+  for (const page of Object.keys(FORMS)) assert.equal(scriptsOf(read(page)).length, 1, page);
   assert.equal(scriptsOf(read('impressum.html')).length + scriptsOf(read('datenschutz.html')).length, 0);
   for (const page of pages) {
     assert.doesNotMatch(read(page), /<script[^>]*\bsrc\s*=/i, `script src in ${page}`);
@@ -51,24 +54,31 @@ test('scripts: exactly one inline script in index.html, none elsewhere, none wit
   }
 });
 
-test('sign-up script: timeout only where the browser has AbortSignal.timeout', () => {
-  // Safari < 16 and Chrome < 103 lack it; an unguarded call leaves the button disabled.
-  const js = scriptsOf(read('index.html'))[0][2];
-  for (const [call] of js.matchAll(/[^\n]*AbortSignal\.timeout\(/g)) {
-    assert.match(call, /AbortSignal\.timeout\s*\?/, `unguarded call: ${call.trim()}`);
-  }
-});
+for (const [page, segment] of Object.entries(FORMS)) {
+  test(`${page}: script talks only to our endpoint, segment ${segment}`, () => {
+    const js = scriptsOf(read(page))[0][2];
+    assert.ok(js.includes(ENDPOINT));
+    assert.ok(js.includes(`'${segment}'`), `segment ${segment} missing`);
+    assert.deepEqual([...new Set(js.match(/https?:\/\/[^\s'"`]+/g))], [ENDPOINT]);
+    assert.doesNotMatch(js, /document\.cookie|localStorage|sessionStorage|import\(|XMLHttpRequest|sendBeacon/);
+  });
+
+  test(`${page}: timeout only where the browser has AbortSignal.timeout`, () => {
+    // Safari < 16 and Chrome < 103 lack it; an unguarded call leaves the button disabled.
+    const js = scriptsOf(read(page))[0][2];
+    for (const [call] of js.matchAll(/[^\n]*AbortSignal\.timeout\(/g)) {
+      assert.match(call, /AbortSignal\.timeout\s*\?/, `unguarded call: ${call.trim()}`);
+    }
+  });
+}
 
 test('datenschutz: score is rounded down to a multiple of 5', () => {
   assert.match(read('datenschutz.html'), /auf ein Vielfaches von 5 abgerundete Punktzahl/);
 });
 
-test('sign-up script: only our endpoint, segment blorbix-news, no other URL', () => {
-  const js = scriptsOf(read('index.html'))[0][2];
-  assert.ok(js.includes(ENDPOINT));
-  assert.match(js, /blorbix-news/);
-  assert.deepEqual([...new Set(js.match(/https?:\/\/[^\s'"`]+/g))], [ENDPOINT]);
-  assert.doesNotMatch(js, /document\.cookie|localStorage|sessionStorage|import\(|XMLHttpRequest|sendBeacon/);
+test('datenschutz: company edition requests are described', () => {
+  const html = read('datenschutz.html');
+  for (const part of [/Firmen-Edition/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /Website/, /welche Spielausgabe/]) assert.match(html, part);
 });
 
 test('sign-up form: email, 16+ checkbox, button, honeypot, no-JS note, small print', () => {
@@ -86,6 +96,7 @@ test('sign-up form: email, 16+ checkbox, button, honeypot, no-JS note, small pri
   assert.match(html, /<noscript>[\s\S]*Die Anmeldung braucht JavaScript[\s\S]*<\/noscript>/);
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /Erst nach deiner Bestätigung tragen wir dich ein\.[\s\S]*href="\/datenschutz\.html"/);
+  assert.doesNotMatch(html, /Mail ist auf Englisch/);
 });
 
 test('index: sign-up block sits between hero and game shelf', () => {
@@ -177,4 +188,72 @@ test('datenschutz: newsletter and event counter are described', () => {
 
 test('README: no Roblox', () => {
   assert.doesNotMatch(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Roblox/);
+});
+
+// Company editions page (/firmen/)
+const firmen = () => read('firmen/index.html');
+
+test('firmen: indexable, headline, free offer for the first 50, counter', () => {
+  const html = firmen();
+  assert.doesNotMatch(html, /noindex/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/blorbix\.games\/firmen\/">/);
+  assert.match(html, /<meta name="description" content="[^"]{50,}">/);
+  assert.match(html, /<h1>[\s\S]*Eure Firma als Spiel[\s\S]*<\/h1>/);
+  assert.match(html, /ersten 50 Firmen/);
+  assert.match(html, /Noch <strong id="frei">\d+<\/strong> von 50 frei/);
+});
+
+test('firmen: three steps, demo edition, no unapproved club', () => {
+  const html = firmen();
+  const steps = html.match(/<ol class="steps">[\s\S]*?<\/ol>/)?.[0] ?? '';
+  assert.equal((steps.match(/<li>/g) ?? []).length, 3);
+  assert.ok(html.includes(`href="${PLAY}/firmen-demo/"`), 'demo link missing');
+  assert.match(html, /<img src="\/img\/firmen-demo\.webp" alt="[^"]+"/);
+  assert.doesNotMatch(html, /wild\s*wings|ww-preview/i);
+});
+
+test('firmen: Basis vs Individuell table with price', () => {
+  const table = firmen().match(/<table[\s\S]*?<\/table>/)?.[0] ?? '';
+  for (const part of [/Basis/, /Individuell/, /kostenlos/, /ab 490\s*€/, /Logo/, /Vorschaubild/, /eigene Teile/i]) assert.match(table, part);
+});
+
+test('firmen: request form with name, company, email, website, optional message', () => {
+  const html = firmen();
+  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
+  const field = (name) => form.match(new RegExp(`<(?:input|textarea)[^>]*name="${name}"[^>]*>`))?.[0] ?? '';
+  for (const name of ['name', 'firma', 'email', 'website']) assert.match(field(name), /required/, `${name} required`);
+  assert.match(field('email'), /type="email"/);
+  assert.match(field('nachricht'), /<textarea/);
+  assert.doesNotMatch(field('nachricht'), /required/);
+  const hp = field('hp');
+  for (const a of ['aria-hidden="true"', 'tabindex="-1"', 'autocomplete="off"']) assert.ok(hp.includes(a), `honeypot misses ${a}`);
+  assert.match(form, /<button[^>]*>[^<]+<\/button>/);
+  assert.match(html, /<noscript>[\s\S]*JavaScript[\s\S]*<\/noscript>/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /Bestätigungslink[\s\S]*href="\/datenschutz\.html"/);
+});
+
+test('firmen: FAQ answers price, what we need, what is measured', () => {
+  const html = firmen();
+  for (const q of [/Was kostet es später\?/, /Was braucht ihr von uns\?/, /Was wird gemessen\?/]) assert.match(html, q);
+  assert.match(html, /keine Cookies/i);
+  assert.match(html, /PNG|SVG/);
+});
+
+test('firmen: script cleans free text so Launch Kit\'s link rule accepts it', () => {
+  // Launch Kit rejects attribute values with domains, "://", line breaks or invisible characters.
+  const js = scriptsOf(firmen())[0][2];
+  const src = js.match(/function clean\([\s\S]*?\n {4}\}/)?.[0];
+  assert.ok(src, 'function clean missing');
+  const clean = new Function(`${src}; return clean;`)();
+  assert.equal(clean('https://www.kistenwerk.de/about'), 'www[.]kistenwerk[.]de/about');
+  assert.equal(clean('Kistenwerk.de GmbH'), 'Kistenwerk[.]de GmbH');
+  assert.equal(clean('Hallo,\nseht euch ftp://a.b an. Dr. Müller'), 'Hallo, seht euch ftp:/[/]a[.]b an. Dr. Müller');
+  assert.equal(clean('a\u200bb\u202ec'), 'abc');
+  assert.equal(clean('\\\\server\\share'), 'server\\share');
+  assert.equal(clean('x'.repeat(600)).length, 500);
+});
+
+test('index: links the company editions page', () => {
+  assert.match(read('index.html'), /href="\/firmen\/"/);
 });

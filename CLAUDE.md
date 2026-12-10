@@ -10,7 +10,7 @@ Details: [README.md](README.md).
 ## Rules
 
 - Plain static HTML in `docs/`. No build step, no JS framework. Why: GitHub Pages serves `/docs` directly; every URL answers 200.
-- No external scripts, no trackers, no third-party resources, no cookies. One exception: the inline sign-up script in `index.html`, which only talks to our own Launch Kit endpoint. `npm test` enforces this. Why: the privacy page promises it; signing up must not need a second page.
+- No external scripts, no trackers, no third-party resources, no cookies. Exceptions: the inline form scripts in `index.html` (newsletter) and `firmen/index.html` (company edition requests). They only talk to our own Launch Kit endpoint. `npm test` enforces this. Why: the privacy page promises it; signing up must not need a second page.
 - No personal data of team members beyond the Impressum: no names, photos, places, school. Why: a minor is on the team.
 - Impressum names Solytics GmbH and its managing director, nobody else. Why: the company is the legal provider; its data is public already.
 - DNS: only via `toolkit:namecheap` (`namecheap-domain.sh github-pages blorbix.games` or `namecheap-add-host.sh`), never raw `setHosts`. Why: setHosts replaces the whole zone.

@@ -268,3 +268,66 @@ footer a {
 @media (max-width: 44rem) {
   .hero::after { display: none; }
 }
+
+/* Company editions teaser on the hub */
+.b2b { padding: 2.25rem 5vw 2.75rem; }
+.b2b h2 { margin: 0 0 0.4rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; color: var(--yellow); }
+.b2b p { margin: 0 0 1.25rem; max-width: 38rem; }
+.b2b .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
+
+/* Company editions page (/firmen/) */
+.firmen .hero { min-height: 0; padding-bottom: 1rem; }
+.firmen .hero-text { max-width: 44rem; }
+.firmen .wordmark { font-size: clamp(2.6rem, 7.5vw, 5.5rem); line-height: 1; }
+.back { margin: 0 0 1.5rem; }
+.back a { color: var(--aqua); font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 1.75rem 0 0; }
+.cta .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
+.left { padding: 0.3rem 0.9rem; border: 2px solid var(--aqua); border-radius: 99px; font-family: Fredoka, Rubik, sans-serif; font-weight: 600; }
+.left strong { color: var(--yellow); }
+
+.steps { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); max-width: 70rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; padding: 1.1rem 1.2rem 1.2rem; border-radius: 1.1rem; background: var(--fg); box-shadow: 0.45rem 0.45rem 0 var(--bg); }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: 0.6rem; border-radius: 50%; background: var(--red); color: var(--fg); font-family: Fredoka, Rubik, sans-serif; font-weight: 700; font-size: 1.3rem; }
+.steps h3 { margin: 0; font-size: 1.3rem; }
+.steps p { margin: 0.4rem 0 0; }
+
+.demo { display: grid; gap: 1.5rem 2.5rem; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); max-width: calc(70rem + 10vw); padding: 2.75rem 5vw; }
+.demo img { display: block; width: 100%; height: auto; border-radius: 1.1rem; box-shadow: 0.45rem 0.45rem 0 var(--yellow); }
+.demo h2, .plans h2, .faq h2 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; color: var(--yellow); }
+.demo p { margin: 0 0 1.25rem; }
+.demo .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
+
+.plans { padding: 0 5vw 2.75rem; }
+.plans table { width: 100%; max-width: 50rem; border-collapse: collapse; margin-top: 1rem; }
+.plans th, .plans td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #3a3466; text-align: left; vertical-align: top; }
+.plans thead th { font-family: Fredoka, Rubik, sans-serif; font-size: 1.2rem; color: var(--aqua); }
+.plans tbody th { font-weight: 400; }
+.plans td { text-align: center; width: 9.5rem; }
+
+.news form.request { grid-template-columns: 1fr; }
+.request label { display: grid; gap: 0.3rem; font-weight: 600; }
+.request input:not(.hp), .request textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 1rem;
+  border: 3px solid var(--bg);
+  border-radius: 1rem;
+  background: var(--fg);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 400;
+}
+.request input:focus-visible, .request textarea:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.news .request input[type="email"], .news .request .button { grid-row: auto; }
+.request .button { justify-self: start; }
+
+.faq { padding: 2.75rem 5vw; max-width: calc(44rem + 10vw); }
+.faq details { padding: 0.9rem 0; border-bottom: 1px solid #3a3466; }
+.faq summary { cursor: pointer; font-family: Fredoka, Rubik, sans-serif; font-weight: 600; font-size: 1.15rem; }
+.faq details p { margin: 0.5rem 0 0; }
+.faq a { color: var(--yellow); }
+@media (max-width: 40rem) {
+  .plans th, .plans td { padding: 0.5rem 0.4rem; }
+  .plans td { width: 5.5rem; }
+}
