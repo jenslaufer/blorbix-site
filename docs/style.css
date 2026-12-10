@@ -148,7 +148,7 @@ h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system
 
 .card:nth-child(1) { transform: rotate(-1deg); }
 .card:nth-child(2) { transform: rotate(0.8deg); }
-.card:nth-child(1):hover, .card:nth-child(2):hover { transform: rotate(0) translateY(-0.2rem); }
+.card:has(.stretch):hover { transform: rotate(0) translateY(-0.2rem); }
 
 .card img { display: block; width: 100%; height: auto; }
 
