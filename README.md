@@ -29,7 +29,7 @@ npm run serve    # preview at http://localhost:8080
 3. DNS: `namecheap-domain.sh github-pages blorbix.games` (toolkit:namecheap).
 4. Once the certificate is issued: enable "Enforce HTTPS".
 
-The old name `nexar.games` (registered until 2027-12-05, no auto-renew) answers with a 301 to `https://blorbix.games` through Namecheap URL redirect records. `play.nexar.games` still points at GitHub Pages for the `nexar-play` repo.
+The old name `nexar.games` (registered until 2027-12-05, no auto-renew) redirects through Namecheap URL redirect records: `nexar.games` and `www` answer with a 301 to `https://blorbix.games`, `play` to `https://play.blorbix.games` (repo `nexar-play`). The redirects work over http only (Namecheap's redirect server has no HTTPS) and drop the path.
 
 ## Privacy
 
