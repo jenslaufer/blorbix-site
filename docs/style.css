@@ -5,6 +5,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Fredoka;
+  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
   --bg: #15122e;
   --fg: #f6f3ff;
@@ -29,18 +36,21 @@ body {
   line-height: 1.6;
 }
 
-/* Landing page */
+/* Hub */
+
+.hub { --aqua: #17cdbe; --aqua-dk: #0c9f95; }
+
+h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system-ui, sans-serif; }
 
 .hero {
   position: relative;
   overflow: hidden;
-  flex: 1;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 1.75rem;
-  padding: 3rem 5vw;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 3rem 5vw 0;
+  min-height: 21rem;
 }
 
 .hero::before,
@@ -59,95 +69,148 @@ body {
 }
 
 .hero::after {
-  top: calc(24 * var(--u));
-  right: calc(9 * var(--u));
-  width: calc(8 * var(--u));
-  height: calc(8 * var(--u));
+  top: 11rem;
+  right: calc(30 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
   transform: rotate(45deg);
   background: var(--yellow);
 }
 
-.hero > * { position: relative; }
+.hero > * { position: relative; z-index: 1; }
 
-.hero h1 {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
+.hero-text { padding-bottom: 2.5rem; max-width: 36rem; }
+
+.hero h1 { margin: 0; display: flex; flex-direction: column; gap: 0.7rem; }
 
 .wordmark {
-  font-weight: 900;
-  font-size: clamp(3rem, 13.5vw, 13.4rem); /* 7 letters at the width the 5-letter wordmark had */
+  font-weight: 700;
+  font-size: clamp(3.2rem, 12vw, 9rem);
   line-height: 0.85;
   color: var(--yellow);
 }
 
 .studios {
-  font-weight: 700;
-  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  font-weight: 600;
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
   letter-spacing: 0.6em;
   text-transform: uppercase;
+  color: var(--aqua);
 }
 
-.slogan {
-  margin: 0;
-  max-width: 17em;
-  font-weight: 700;
-  font-size: clamp(1.4rem, 2.8vw, 2.25rem);
-  line-height: 1.2;
+.lead { margin: 1.25rem 0 0; font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.45; }
+
+/* Sprout stands behind the shelf, only its upper part shows */
+.peek {
+  flex: none;
+  width: clamp(9rem, 22vw, 17rem);
+  height: clamp(8.4rem, 20vw, 15.5rem);
+  overflow: hidden;
+}
+.peek img { display: block; width: 100%; height: auto; }
+
+.shelf {
+  position: relative;
+  padding: 2.5rem 5vw 3.25rem;
+  background: var(--aqua);
+  color: var(--bg);
 }
 
-.sticker {
-  margin: 0;
-  width: 8.5rem;
-  height: 8.5rem;
+.shelf::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.1rem;
+  background: var(--aqua-dk);
+}
+
+.shelf h2 { margin: 0 0 1.5rem; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; }
+
+.cards {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  max-width: 70rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--fg);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  box-shadow: 0.45rem 0.45rem 0 var(--bg);
+  transition: transform 0.15s;
+}
+
+.card:nth-child(1) { transform: rotate(-1deg); }
+.card:nth-child(2) { transform: rotate(0.8deg); }
+.card:nth-child(1):hover, .card:nth-child(2):hover { transform: rotate(0) translateY(-0.2rem); }
+
+.card img { display: block; width: 100%; height: auto; }
+
+.card-body { display: flex; flex-direction: column; flex: 1; padding: 1rem 1.2rem 1.2rem; }
+.card h3 { margin: 0; font-size: 1.5rem; line-height: 1.15; }
+.card p { margin: 0.5rem 0 0; }
+
+.stretch { color: var(--bg); text-decoration: none; }
+.stretch::after { content: ""; position: absolute; inset: 0; }
+.stretch:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+
+.meta { margin-top: auto !important; padding-top: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.5rem; font-weight: 600; font-size: 0.95rem; }
+.meta span { padding: 0.15rem 0.7rem; border-radius: 99px; }
+.age { background: #e3defa; }
+.play { background: var(--yellow); }
+
+.card-soon { background: transparent; border: 3px dashed var(--bg); box-shadow: none; }
+.card-soon .card-body { justify-content: center; }
+.soon-art {
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: var(--yellow);
-  color: var(--bg);
+  aspect-ratio: 16 / 7;
+  font-family: Fredoka, Rubik, sans-serif;
   font-weight: 700;
-  font-size: 1.15rem;
-  line-height: 1.15;
-  text-align: center;
-  transform: rotate(-8deg);
+  font-size: 7rem;
+  line-height: 1;
+  color: var(--bg);
+  opacity: 0.25;
 }
 
-.band {
-  list-style: none;
-  margin: 0;
-  padding: 1.1rem 5vw;
+.news {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 0.6rem 1.75rem;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: 2.75rem 5vw;
   background: var(--red);
   color: var(--bg);
-  font-weight: 900;
-  font-size: clamp(1.1rem, 2vw, 1.5rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
+.news > div { max-width: 38rem; }
+.news h2 { margin: 0 0 0.5rem; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; }
+.news p { margin: 0; font-size: 1.1rem; }
 
-.band li {
-  display: flex;
+.button {
+  display: inline-flex;
   align-items: center;
-  gap: 1.75rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--yellow);
+  font-weight: 600;
+  font-size: 1.2rem;
+  text-decoration: none;
+  box-shadow: 0.3rem 0.3rem 0 var(--yellow);
 }
+.button:hover { transform: translateY(-0.1rem); }
+.button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 
-.band li + li::before {
-  content: "";
-  width: 0.7em;
-  height: 0.7em;
-  background: currentColor;
-  transform: rotate(45deg);
-}
-
-@media (max-width: 44rem) {
-  .band { flex-direction: column; gap: 0.2rem; }
-  .band li + li::before { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card, .button { transition: none; }
 }
 
 /* Text pages */
@@ -175,4 +238,8 @@ footer a {
   align-items: center;
   min-height: 2.75rem;
   color: var(--fg);
+}
+
+@media (max-width: 44rem) {
+  .hero::after { display: none; }
 }

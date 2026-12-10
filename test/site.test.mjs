@@ -55,3 +55,68 @@ test('Impressum: no placeholders, names the company and its register entry', () 
   // § 5 DDG for a GmbH: legal form, representative, register, contact.
   for (const part of [/GmbH/, /Vertreten durch/, /HRB \d+/, /mailto:/]) assert.match(html, part);
 });
+
+// Hub page (Task 1)
+const PLAY = 'https://play.blorbix.games';
+
+test('index: links to both games and the sign-up page', () => {
+  const html = read('index.html');
+  for (const path of ['/one-more-bag/', '/snooze/', '/news/']) {
+    assert.ok(html.includes(`href="${PLAY}${path}"`), `index misses link to ${path}`);
+  }
+});
+
+test('index: every game card shows age label and "Gratis spielen"', () => {
+  const cards = read('index.html').match(/<article class="card[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  assert.ok(cards.length >= 3, 'two games and one placeholder card expected');
+  for (const card of cards) {
+    if (/card-soon/.test(card)) continue; // placeholder: no game yet
+    assert.match(card, /Ab 0 Jahren/);
+    assert.match(card, /Gratis spielen/);
+  }
+  assert.equal(cards.filter((c) => /Gratis spielen/.test(c)).length, 2);
+});
+
+test('index: placeholder card for game 3 has no image', () => {
+  const card = read('index.html').match(/<article class="card card-soon[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.match(card, /Spiel Nr\. 3 in Arbeit/);
+  assert.doesNotMatch(card, /<img/);
+});
+
+test('index: every local image exists and has alt text', () => {
+  for (const [tag] of read('index.html').matchAll(/<img[^>]*>/g)) {
+    assert.match(tag, /alt="[^"]+"/, `img without alt: ${tag}`);
+    const src = tag.match(/src="([^"]+)"/)[1];
+    assert.ok(existsSync(new URL(src.slice(1), root)), `missing image ${src}`);
+  }
+  for (const f of ['one-more-bag.svg', 'snooze.svg', 'sprout.svg']) {
+    assert.ok(existsSync(new URL(`img/${f}`, root)), `docs/img/${f} missing`);
+  }
+});
+
+test('favicon is the Sprout cut', () => {
+  assert.match(read('favicon.svg'), /#17CDBE/i);
+});
+
+test('art files: SVG without scripts or external URLs', () => {
+  for (const f of ['img/one-more-bag.svg', 'img/snooze.svg', 'img/sprout.svg']) {
+    const svg = read(f);
+    assert.doesNotMatch(svg, /<script|<image|href="https?:|url\(\s*["']?https?:/i, f);
+  }
+});
+
+test('style.css: second font ships with its licence', () => {
+  assert.match(read('style.css'), /fredoka-latin\.woff2/);
+  assert.ok(existsSync(new URL('fonts/OFL-Fredoka.txt', root)));
+});
+
+test('datenschutz: newsletter and event counter are described', () => {
+  const html = read('datenschutz.html');
+  for (const part of [/Launch Kit/, /Double-Opt-in/, /widerrufen/, /16 Jahre/, /Ereignis/, /play\.blorbix\.games/, /keine Cookies/, /keine IP-Adresse/]) {
+    assert.match(html, part);
+  }
+});
+
+test('README: no Roblox', () => {
+  assert.doesNotMatch(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Roblox/);
+});

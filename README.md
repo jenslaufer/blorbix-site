@@ -1,16 +1,17 @@
 # blorbix.games
 
-Placeholder site for **Blorbix Games**, a small family game-dev team building Roblox and web games.
+Hub site for **Blorbix Games**, a small game-dev team building web games. It links the games on `play.blorbix.games` and the newsletter sign-up.
 
 ## Structure
 
 | Path | Purpose |
 |------|---------|
-| `docs/index.html` | Landing page |
+| `docs/index.html` | Hub: Sprout, game shelf (One More Bag, Snooze, placeholder), newsletter link |
+| `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
-| `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, no tracking) |
+| `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, newsletter, One More Bag event counter) |
 | `docs/style.css` | Design: night blue `#15122e`, yellow `#ffe14d`, red `#ff4d5e` |
-| `docs/fonts/` | Rubik (variable, latin subset), self-hosted with its OFL licence |
+| `docs/fonts/` | Rubik (body) and Fredoka (headings, by the Fredoka Project Authors, OFL 1.1): variable woff2, latin subset, self-hosted, licences `OFL.txt` and `OFL-Fredoka.txt` |
 | `docs/CNAME` | Custom domain for GitHub Pages |
 | `test/site.test.mjs` | Checks: German, no scripts/cookies, no external resources, self-hosted font, links resolve, Impressum filled |
 
