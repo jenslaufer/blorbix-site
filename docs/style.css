@@ -79,7 +79,7 @@ h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system
 
 .hero > * { position: relative; z-index: 1; }
 
-.hero-text { padding-bottom: 2.5rem; max-width: 36rem; }
+.hero-text { padding-bottom: 2.5rem; max-width: 36rem; min-width: 0; }
 
 .hero h1 { margin: 0; display: flex; flex-direction: column; gap: 0.7rem; }
 
@@ -180,18 +180,41 @@ h1, h2, h3, .button, .meta { font-family: Fredoka, Rubik, "Trebuchet MS", system
 }
 
 .news {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
-  padding: 2.75rem 5vw;
+  padding: 1.75rem 5vw 2rem;
   background: var(--red);
   color: var(--bg);
 }
-.news > div { max-width: 38rem; }
-.news h2 { margin: 0 0 0.5rem; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; }
-.news p { margin: 0; font-size: 1.1rem; }
+.news h2 { margin: 0 0 0.25rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; }
+.news p { margin: 0; max-width: 38rem; }
+.news form { margin-top: 1rem; max-width: 38rem; }
+.news form[hidden] { display: none; }
+.news .row { display: flex; flex-direction: column; gap: 0.75rem; }
+.news input[type="email"] {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1.1rem;
+  border: 3px solid var(--bg);
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  font: inherit;
+  font-size: 1.1rem;
+}
+.news input:focus-visible, .news button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.news .button { justify-content: center; border: 0; cursor: pointer; font-family: inherit; }
+.news .button:disabled { opacity: 0.6; cursor: wait; }
+.news .check { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; min-height: 2.75rem; font-weight: 500; }
+.news .check input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--bg); }
+.news .msg { margin-top: 0.75rem; font-weight: 600; }
+.news .msg:empty { display: none; }
+.news .fine { margin-top: 0.75rem; font-size: 0.9rem; }
+.news a:not(.button) { color: var(--bg); }
+.sr, .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 40rem) {
+  .news .row { flex-direction: row; }
+  .news input[type="email"] { flex: 1; }
+}
 
 .button {
   display: inline-flex;
