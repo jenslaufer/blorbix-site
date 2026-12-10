@@ -6,7 +6,7 @@ Hub site for **Blorbix Games**, a small game-dev team building web games. It lin
 
 | Path | Purpose |
 |------|---------|
-| `docs/index.html` | Hub: Sprout, game shelf (One More Bag, Snooze, placeholder), newsletter link |
+| `docs/index.html` | Hub: Sprout, game shelf (One More Bag "Ab 16.12.", Snooze, placeholder); newsletter block returns with the sign-up (PR #5) |
 | `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
 | `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, newsletter, One More Bag event counter) |
