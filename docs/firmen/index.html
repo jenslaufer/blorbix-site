@@ -102,13 +102,14 @@
     // Launch Kit rejects names and attributes that look like links: domains, "://",
     // line breaks, invisible characters. Defang them instead of losing the request.
     function clean(s) {
-      return s
+      return s.normalize('NFC')
         .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
         .replace(/(?![\u200c-\u200f])\p{Cf}/gu, '')
         .replace(/\s+/g, ' ').trim()
         .replace(/^https?:\/*/i, '')
         .replace(/^[\\/]+/, '')
         .replace(/\/\//g, '/[/]')
+        .replace(/(www)[.\u2024\ufe12\ufe52\uff0e\u3002\uff61]/giu, '$1[.]')
         .replace(/[.\u2024\ufe12\ufe52\uff0e\u3002\uff61](?=\p{L}{2})/gu, '[.]')
         .slice(0, 500);
     }
@@ -137,7 +138,7 @@
             return;
           }
           btn.disabled = false;
-          msg.textContent = r.status === 400 ? 'Bitte prüft eure Angaben, vor allem die E-Mail-Adresse.'
+          msg.textContent = r.status === 400 ? 'Bitte pr\u00fcft eure Angaben.'
             : r.status === 429 ? 'Gerade zu viele Anfragen – bitte versucht es später noch mal.'
             : 'Das hat nicht geklappt. Bitte versucht es noch mal.';
         }).catch(function () {

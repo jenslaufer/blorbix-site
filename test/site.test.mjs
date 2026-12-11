@@ -256,6 +256,9 @@ test('firmen: script cleans free text so Launch Kit\'s link rule accepts it', ()
   assert.equal(clean('Hallo,\nseht euch ftp://ab.cd an. Dr. Müller'), 'Hallo, seht euch ftp:/[/]ab[.]cd an. Dr. Müller');
   // Launch Kit only rejects a dot before two letters: initials and "e.K." stay as typed.
   assert.equal(clean('J.R. Smith, Bäcker e.K.'), 'J.R. Smith, Bäcker e.K.');
+  assert.equal(clean('www.1und1.de'), 'www[.]1und1[.]de');
+  assert.equal(clean('https://www.3m.com'), 'www[.]3m[.]com');
+  assert.equal(clean('A.A\u0308rzte'), 'A[.]\u00c4rzte');
   assert.equal(clean('Team \u{1F468}\u200d\u{1F373}'), 'Team \u{1F468}\u200d\u{1F373}');
   assert.equal(clean('a\u200bb\u202ec'), 'abc');
   assert.equal(clean('\\\\server\\share'), 'server\\share');
