@@ -125,7 +125,7 @@ test('Impressum: no placeholders, names the company and its register entry', () 
   const html = read('impressum.html');
   assert.doesNotMatch(html, /\[[A-ZÄÖÜ][^\]]*\]/);
   // § 5 DDG for a GmbH: legal form, representative, register, contact.
-  for (const part of [/GmbH/, /Vertreten durch/, /HRB \d+/, /mailto:/]) assert.match(html, part);
+  for (const part of [/GmbH/, /Vertreten durch/, /HRB \d+/, /mailto:/, /href="tel:\+49/]) assert.match(html, part);
 });
 
 // Hub page (Task 1)
@@ -322,7 +322,8 @@ test('widerruf: statutory model text for digital content, early expiry, model fo
   for (const part of [/binnen vierzehn Tagen ohne Angabe von Gründen/, /ab dem Tag des Vertragsabschlusses/,
     /Solytics GmbH/, /Hörsteiner Str\. 20a/, /mailto:/, /§ 356 Abs\. 5 BGB/, /ausdrücklich zugestimmt/,
     /Muster-Widerrufsformular/, /Bestellt am/, /Bestätigung gemäß § 312f BGB/, /oder E-Mail\)/,
-    /das beigefügte\s+Muster-Widerrufsformular/, /einschließlich der Lieferkosten/]) assert.match(html, part);
+    /das beigefügte\s+Muster-Widerrufsformular/, /einschließlich der Lieferkosten/, /href="tel:\+49/,
+    /Ende der Widerrufsbelehrung/, /senden Ihnen dabei die Bestätigung/]) assert.match(html, part);
   // Statutory text verbatim; only the goods-return clauses (Gestaltungshinweis 5) stay out.
   assert.doesNotMatch(html, /Rücksendung|zurückzusenden/);
 });
@@ -331,8 +332,14 @@ test('agb: seller, contract, gross prices, Stripe, delivery, minors, withdrawal 
   const html = read('agb.html');
   for (const part of [/Solytics GmbH/, /Vertragsschluss/, /inklusive Umsatzsteuer/, /Stripe/,
     /sofort nach der Zahlung/, /Minderjährige/, /href="\/widerruf\.html"/, /Stand:/,
-    /Vertragstext/, /korrigieren/]) assert.match(html, part);
+    /Vertragstext/, /korrigieren/, /href="tel:\+49/, /§ 110 BGB/, /Browser/, /Kopierschutz/]) assert.match(html, part);
   // The expiry has four conditions; the AGB point to the notice instead of shortening them.
   assert.doesNotMatch(html, /Widerrufsrecht erlischt, wenn/);
   assert.doesNotMatch(html, /ec\.europa\.eu\/consumers\/odr/, 'the EU ODR platform closed on 20.07.2025');
+});
+
+test('datenschutz: purchases name Stripe, ExtCharge, browser storage, mail and retention', () => {
+  const html = read('datenschutz.html');
+  for (const part of [/Käufe in Spielen/, /Stripe Payments Europe/, /ExtCharge/, /localStorage/,
+    /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /Amazon Simple Email Service/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /§ 147 AO/]) assert.match(html, part);
 });
