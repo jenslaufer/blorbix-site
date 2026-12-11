@@ -145,7 +145,8 @@ test('index: game cards show age label; both released games "Gratis spielen"', (
     assert.match(card, /Ab 0 Jahren/);
   }
   const bag = cards.find((c) => /card-bag/.test(c)) ?? '';
-  assert.match(bag, /<a class="stretch" href="https:\/\/play\.blorbix\.games\/one-more-bag\/">One More Bag<\/a>/);
+  assert.match(bag, /<a class="stretch" href="https:\/\/play\.blorbix\.games\/one-more-bag\/">One More Bag – Weihnachtsedition<\/a>/);
+  assert.match(bag, /src="\/img\/one-more-bag-christmas\.webp"/, 'Christmas card shows the Christmas bus');
   assert.equal(cards.filter((c) => /Gratis spielen/.test(c)).length, 2);
 });
 
