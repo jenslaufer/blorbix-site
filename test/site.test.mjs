@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html'];
+const pages = ['index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -53,7 +53,7 @@ const FORMS = {
 
 test('scripts: one inline script per form page, none elsewhere, none with src', () => {
   for (const page of Object.keys(FORMS)) assert.equal(scriptsOf(read(page)).length, 1, page);
-  assert.equal(scriptsOf(read('impressum.html')).length + scriptsOf(read('datenschutz.html')).length, 0);
+  for (const page of ['impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html']) assert.equal(scriptsOf(read(page)).length, 0, page);
   for (const page of pages) {
     assert.doesNotMatch(read(page), /<script[^>]*\bsrc\s*=/i, `script src in ${page}`);
     assert.doesNotMatch(read(page), /<script[^>]*\btype\s*=\s*["']module/i);
@@ -306,4 +306,28 @@ test('firmen: demo shows the original next to the company edition and names what
   const changes = demo.match(/<ul class="custom">[\s\S]*?<\/ul>/)?.[0] ?? '';
   assert.ok((changes.match(/<li>/g) ?? []).length >= 4, 'list the customized parts');
   for (const part of [/Farbe/, /Logo/, /Pakete/, /Vorschaubild/]) assert.match(changes, part);
+});
+
+// Purchase terms: ExtCharge's Checkout links both pages in the withdrawal waiver (consent text).
+test('every page links AGB and Widerrufsbelehrung in the footer', () => {
+  for (const page of pages) {
+    const footer = read(page).match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.match(footer, /href="\/agb\.html"/, page);
+    assert.match(footer, /href="\/widerruf\.html"/, page);
+  }
+});
+
+test('widerruf: statutory model text for digital content, early expiry, model form', () => {
+  const html = read('widerruf.html');
+  for (const part of [/binnen vierzehn Tagen ohne Angabe von Gründen/, /ab dem Tag des Vertragsabschlusses/,
+    /Solytics GmbH/, /Hörsteiner Str\. 20a/, /mailto:/, /§ 356 Abs\. 5 BGB/, /ausdrücklich zugestimmt/,
+    /Muster-Widerrufsformular/, /Bestellt am/]) assert.match(html, part);
+  assert.doesNotMatch(html, /Waren|Rücksendung/, 'no goods: the goods clauses stay out');
+});
+
+test('agb: seller, contract, gross prices, Stripe, delivery, minors, withdrawal link', () => {
+  const html = read('agb.html');
+  for (const part of [/Solytics GmbH/, /Vertragsschluss/, /inklusive Umsatzsteuer/, /Stripe/,
+    /sofort nach der Zahlung/, /Minderjährige/, /href="\/widerruf\.html"/, /Stand:/]) assert.match(html, part);
+  assert.doesNotMatch(html, /ec\.europa\.eu\/consumers\/odr/, 'the EU ODR platform closed on 20.07.2025');
 });
