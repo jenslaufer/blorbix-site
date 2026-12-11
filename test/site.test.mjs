@@ -292,3 +292,18 @@ test('firmen/bestaetigt: own confirmation page, noindex, token from fragment onl
   for (const text of [/Anfrage ist bestätigt/, /nicht mehr gültig/]) assert.match(html, text);
   assert.doesNotMatch(html, /E-Mails erhalten|Newsletter/);
 });
+
+test('firmen: demo shows the original next to the company edition and names what changed', () => {
+  const demo = firmen().match(/<section class="demo"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const figs = demo.match(/<figure[\s\S]*?<\/figure>/g) ?? [];
+  assert.equal(figs.length, 2, 'original and edition side by side');
+  assert.match(figs[0], /<figcaption>[^<]*Original/);
+  assert.match(figs[1], /<figcaption>[^<]*Kistenwerk/);
+  for (const [tag] of demo.matchAll(/<img[^>]*>/g)) {
+    assert.match(tag, /alt="[^"]+"/);
+    assert.ok(existsSync(new URL(tag.match(/src="\/([^"]+)"/)[1], root)), `missing ${tag}`);
+  }
+  const changes = demo.match(/<ul class="custom">[\s\S]*?<\/ul>/)?.[0] ?? '';
+  assert.ok((changes.match(/<li>/g) ?? []).length >= 4, 'list the customized parts');
+  for (const part of [/Farbe/, /Logo/, /Pakete/, /Vorschaubild/]) assert.match(changes, part);
+});
