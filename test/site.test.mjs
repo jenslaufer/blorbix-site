@@ -321,13 +321,18 @@ test('widerruf: statutory model text for digital content, early expiry, model fo
   const html = read('widerruf.html');
   for (const part of [/binnen vierzehn Tagen ohne Angabe von Gründen/, /ab dem Tag des Vertragsabschlusses/,
     /Solytics GmbH/, /Hörsteiner Str\. 20a/, /mailto:/, /§ 356 Abs\. 5 BGB/, /ausdrücklich zugestimmt/,
-    /Muster-Widerrufsformular/, /Bestellt am/]) assert.match(html, part);
-  assert.doesNotMatch(html, /Waren|Rücksendung/, 'no goods: the goods clauses stay out');
+    /Muster-Widerrufsformular/, /Bestellt am/, /Bestätigung gemäß § 312f BGB/, /oder E-Mail\)/,
+    /das beigefügte\s+Muster-Widerrufsformular/, /einschließlich der Lieferkosten/]) assert.match(html, part);
+  // Statutory text verbatim; only the goods-return clauses (Gestaltungshinweis 5) stay out.
+  assert.doesNotMatch(html, /Rücksendung|zurückzusenden/);
 });
 
 test('agb: seller, contract, gross prices, Stripe, delivery, minors, withdrawal link', () => {
   const html = read('agb.html');
   for (const part of [/Solytics GmbH/, /Vertragsschluss/, /inklusive Umsatzsteuer/, /Stripe/,
-    /sofort nach der Zahlung/, /Minderjährige/, /href="\/widerruf\.html"/, /Stand:/]) assert.match(html, part);
+    /sofort nach der Zahlung/, /Minderjährige/, /href="\/widerruf\.html"/, /Stand:/,
+    /Vertragstext/, /korrigieren/]) assert.match(html, part);
+  // The expiry has four conditions; the AGB point to the notice instead of shortening them.
+  assert.doesNotMatch(html, /Widerrufsrecht erlischt, wenn/);
   assert.doesNotMatch(html, /ec\.europa\.eu\/consumers\/odr/, 'the EU ODR platform closed on 20.07.2025');
 });
