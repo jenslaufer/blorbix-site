@@ -24,7 +24,7 @@
       <h2 id="steps-h">So läuft es</h2>
       <ol class="steps">
         <li><h3>Ihr fragt an</h3><p>Ihr füllt das Formular aus. Wir melden uns per Mail und fragen nach Logo und Farben.</p></li>
-        <li><h3>Wir bauen eure Edition</h3><p>Bus, Postkarte und Briefmarke tragen eure Farben und euer Logo. Das dauert etwa eine Woche.</p></li>
+        <li><h3>Wir bauen eure Edition</h3><p>Bus und Postkarte tragen eure Farben, Bus und Briefmarke euer Logo. Das dauert etwa eine Woche.</p></li>
         <li><h3>Ihr verschickt den Link</h3><p>Per Mail, WhatsApp oder Newsletter an Kunden und Team. Das Spiel läuft im Browser, ohne App und ohne Anmeldung.</p></li>
       </ol>
     </section>
@@ -44,14 +44,14 @@
         <thead><tr><th scope="col"><span class="sr">Leistung</span></th><th scope="col">Basis</th><th scope="col">Individuell</th></tr></thead>
         <tbody>
           <tr><th scope="row">Preis</th><td><strong>kostenlos</strong> für die ersten 50 Firmen</td><td><strong>ab 490 €</strong> zzgl. USt.</td></tr>
-          <tr><th scope="row">Bus und Postkarte in euren Farben</th><td>✓</td><td>✓</td></tr>
-          <tr><th scope="row">Logo auf Bus und Briefmarke</th><td>✓</td><td>✓</td></tr>
-          <tr><th scope="row">Link zu eurer Firma</th><td>✓</td><td>✓</td></tr>
-          <tr><th scope="row">Teile aus unserer Bibliothek (Büro, Logistik, …)</th><td>✓</td><td>✓</td></tr>
-          <tr><th scope="row">Deutsch oder Englisch</th><td>✓</td><td>✓</td></tr>
-          <tr><th scope="row">Eigenes Vorschaubild fürs Teilen, etwa in WhatsApp</th><td>✓</td><td>✓</td></tr>
-          <tr><th scope="row">Eigene Teile, zum Beispiel eure Produkte</th><td>–</td><td>✓</td></tr>
-          <tr><th scope="row">Eigenes Fahrzeug</th><td>–</td><td>✓</td></tr>
+          <tr><th scope="row">Bus und Postkarte in euren Farben</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Logo auf Bus und Briefmarke</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Link zu eurer Firma</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Teile aus unserer Bibliothek (Büro, Logistik, …)</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Deutsch oder Englisch</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Eigenes Vorschaubild fürs Teilen, etwa in WhatsApp</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Eigene Teile, zum Beispiel eure Produkte</th><td><span aria-hidden="true">–</span><span class="sr">nein</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Eigenes Fahrzeug</th><td><span aria-hidden="true">–</span><span class="sr">nein</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
         </tbody>
       </table>
     </section>
@@ -103,15 +103,16 @@
     // line breaks, invisible characters. Defang them instead of losing the request.
     function clean(s) {
       return s
-        .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
-        .replace(/[­​-‍⁠‪-‮⁦-⁩﻿]/g, '')
+        .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+        .replace(/\p{Cf}/gu, '')
         .replace(/\s+/g, ' ').trim()
         .replace(/^https?:\/*/i, '')
         .replace(/^[\\/]+/, '')
         .replace(/\/\//g, '/[/]')
-        .replace(/[.．。｡](?=\S)/g, '[.]')
+        .replace(/[.\u2024\ufe12\ufe52\uff0e\u3002\uff61](?=\S)/g, '[.]')
         .slice(0, 500);
     }
+
     (function () {
       var form = document.getElementById('request');
       var msg = document.getElementById('request-msg');
@@ -124,7 +125,7 @@
         if (form.nachricht.value.trim()) attrs.nachricht = clean(form.nachricht.value);
         btn.disabled = true;
         msg.textContent = '';
-        fetch('https://auth.solytics.de/t/blorbix/marketing/public/lead-capture', {
+        fetch('https://auth.solytics.de/t/blorbix-firmen/marketing/public/lead-capture', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: form.email.value.trim(), name: clean(form.name.value), segment: 'firmen-edition', attributes: attrs, hp: form.hp.value }),
@@ -132,7 +133,7 @@
         }).then(function (r) {
           if (r.ok) {
             form.hidden = true;
-            msg.textContent = 'Danke! Schaut in euer Postfach und klickt auf den Bestätigungslink. Danach melden wir uns bei euch.';
+            msg.textContent = 'Danke! Schaut in euer Postfach und klickt auf den Bestätigungslink. Kommt keine Mail, schreibt uns an die Adresse im Impressum.';
             return;
           }
           btn.disabled = false;

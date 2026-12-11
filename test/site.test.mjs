@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'firmen/index.html', 'impressum.html', 'datenschutz.html'];
+const pages = ['index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -38,12 +38,18 @@ for (const page of pages) {
   });
 }
 
-// Sign-up: the one allowed script is inline in index.html and talks only to our Launch Kit endpoint.
-const ENDPOINT = 'https://auth.solytics.de/t/blorbix/marketing/public/lead-capture';
+// Form pages: one inline script each, talking only to its own Launch Kit endpoint.
+const LK = 'https://auth.solytics.de/t';
 const scriptsOf = (html) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 
-// Pages with a form carry exactly one inline script; the text pages carry none.
-const FORMS = { 'index.html': 'blorbix-news-de', 'firmen/index.html': 'firmen-edition' };
+// Form pages carry exactly one inline script each; the text pages carry none.
+// Company requests live in their own tenant: Launch Kit keeps one contact per address and tenant,
+// so a newsletter subscriber's request would lose its company data in the shared tenant.
+const FORMS = {
+  'index.html': [`${LK}/blorbix/marketing/public/lead-capture`, 'blorbix-news-de'],
+  'firmen/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'firmen-edition'],
+  'firmen/bestaetigt/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
+};
 
 test('scripts: one inline script per form page, none elsewhere, none with src', () => {
   for (const page of Object.keys(FORMS)) assert.equal(scriptsOf(read(page)).length, 1, page);
@@ -54,12 +60,11 @@ test('scripts: one inline script per form page, none elsewhere, none with src', 
   }
 });
 
-for (const [page, segment] of Object.entries(FORMS)) {
-  test(`${page}: script talks only to our endpoint, segment ${segment}`, () => {
+for (const [page, [endpoint, segment]] of Object.entries(FORMS)) {
+  test(`${page}: script talks only to ${endpoint}`, () => {
     const js = scriptsOf(read(page))[0][2];
-    assert.ok(js.includes(ENDPOINT));
-    assert.ok(js.includes(`'${segment}'`), `segment ${segment} missing`);
-    assert.deepEqual([...new Set(js.match(/https?:\/\/[^\s'"`]+/g))], [ENDPOINT]);
+    if (segment) assert.ok(js.includes(`'${segment}'`), `segment ${segment} missing`);
+    assert.deepEqual([...new Set(js.match(/https?:\/\/[^\s'"`]+/g))], [endpoint]);
     assert.doesNotMatch(js, /document\.cookie|localStorage|sessionStorage|import\(|XMLHttpRequest|sendBeacon/);
   });
 
@@ -252,8 +257,28 @@ test('firmen: script cleans free text so Launch Kit\'s link rule accepts it', ()
   assert.equal(clean('a\u200bb\u202ec'), 'abc');
   assert.equal(clean('\\\\server\\share'), 'server\\share');
   assert.equal(clean('x'.repeat(600)).length, 500);
+  assert.equal(clean('a\u2061b\u{E0067}c\u2028d'), 'abc d');
+  assert.equal(clean('evil\u2024com x\ufe52y'), 'evil[.]com x[.]y');
 });
 
 test('index: links the company editions page', () => {
   assert.match(read('index.html'), /href="\/firmen\/"/);
+});
+
+test('firmen: table marks have text for screen readers', () => {
+  const table = firmen().match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? '';
+  for (const [cell] of table.matchAll(/<td>(?:✓|–)<\/td>/g)) assert.fail(`bare mark: ${cell}`);
+  assert.match(table, /<span class="sr">ja<\/span>/);
+  assert.match(table, /<span class="sr">nein<\/span>/);
+});
+
+test('firmen/bestaetigt: own confirmation page, noindex, token from fragment only', () => {
+  const html = read('firmen/bestaetigt/index.html');
+  assert.match(html, /noindex/);
+  const js = scriptsOf(html)[0][2];
+  assert.match(js, /location\.hash/);
+  assert.doesNotMatch(js, /location\.search/);
+  assert.match(js, /history\.replaceState/, 'token must leave the address bar');
+  for (const text of [/Anfrage ist bestätigt/, /nicht mehr gültig/]) assert.match(html, text);
+  assert.doesNotMatch(html, /E-Mails erhalten|Newsletter/);
 });
