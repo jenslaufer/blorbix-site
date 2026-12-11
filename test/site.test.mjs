@@ -206,6 +206,7 @@ test('firmen: indexable, headline, free for the first 10, then 990 €, counter'
   assert.match(html, /ersten 10 Firmen/);
   assert.match(html, /990\s*€ zzgl\. USt\./);
   assert.doesNotMatch(html, /50 Firmen|von 50|490/);
+  for (const m of html.replace(/<[^>]+>/g, "").matchAll(/990\s*€.{0,12}/g)) assert.match(m[0], /zzgl\. USt\./, `price without VAT note: ${m[0]}`);
   assert.match(html, /Noch <strong id="frei">\d+<\/strong> von 10 frei/);
 });
 
