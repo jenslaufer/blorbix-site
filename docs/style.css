@@ -331,3 +331,6 @@ footer a {
   .plans th, .plans td { padding: 0.5rem 0.4rem; }
   .plans td { width: 5.5rem; }
 }
+.text .button { border: 0; cursor: pointer; background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
+.text .button[hidden] { display: none; }
+.text .button:disabled { opacity: 0.6; cursor: wait; }

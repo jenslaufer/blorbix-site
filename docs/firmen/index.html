@@ -104,12 +104,12 @@
     function clean(s) {
       return s
         .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
-        .replace(/\p{Cf}/gu, '')
+        .replace(/(?![\u200c-\u200f])\p{Cf}/gu, '')
         .replace(/\s+/g, ' ').trim()
         .replace(/^https?:\/*/i, '')
         .replace(/^[\\/]+/, '')
         .replace(/\/\//g, '/[/]')
-        .replace(/[.\u2024\ufe12\ufe52\uff0e\u3002\uff61](?=\S)/g, '[.]')
+        .replace(/[.\u2024\ufe12\ufe52\uff0e\u3002\uff61](?=\p{L}{2})/gu, '[.]')
         .slice(0, 500);
     }
 

@@ -253,12 +253,15 @@ test('firmen: script cleans free text so Launch Kit\'s link rule accepts it', ()
   const clean = new Function(`${src}; return clean;`)();
   assert.equal(clean('https://www.kistenwerk.de/about'), 'www[.]kistenwerk[.]de/about');
   assert.equal(clean('Kistenwerk.de GmbH'), 'Kistenwerk[.]de GmbH');
-  assert.equal(clean('Hallo,\nseht euch ftp://a.b an. Dr. Müller'), 'Hallo, seht euch ftp:/[/]a[.]b an. Dr. Müller');
+  assert.equal(clean('Hallo,\nseht euch ftp://ab.cd an. Dr. Müller'), 'Hallo, seht euch ftp:/[/]ab[.]cd an. Dr. Müller');
+  // Launch Kit only rejects a dot before two letters: initials and "e.K." stay as typed.
+  assert.equal(clean('J.R. Smith, Bäcker e.K.'), 'J.R. Smith, Bäcker e.K.');
+  assert.equal(clean('Team \u{1F468}\u200d\u{1F373}'), 'Team \u{1F468}\u200d\u{1F373}');
   assert.equal(clean('a\u200bb\u202ec'), 'abc');
   assert.equal(clean('\\\\server\\share'), 'server\\share');
   assert.equal(clean('x'.repeat(600)).length, 500);
   assert.equal(clean('a\u2061b\u{E0067}c\u2028d'), 'abc d');
-  assert.equal(clean('evil\u2024com x\ufe52y'), 'evil[.]com x[.]y');
+  assert.equal(clean('evil\u2024com x\ufe52yz'), 'evil[.]com x[.]yz');
 });
 
 test('index: links the company editions page', () => {
@@ -279,6 +282,10 @@ test('firmen/bestaetigt: own confirmation page, noindex, token from fragment onl
   assert.match(js, /location\.hash/);
   assert.doesNotMatch(js, /location\.search/);
   assert.match(js, /history\.replaceState/, 'token must leave the address bar');
+  // Mail scanners open links and run scripts: confirm only on a click.
+  assert.match(html, /<button[^>]*id="go"[^>]*>Anfrage bestätigen<\/button>/);
+  assert.match(js, /addEventListener\('click'[\s\S]*fetch\(/);
+  assert.doesNotMatch(js, /decodeURIComponent/, 'tokens are base64url; a stray % must not throw');
   for (const text of [/Anfrage ist bestätigt/, /nicht mehr gültig/]) assert.match(html, text);
   assert.doesNotMatch(html, /E-Mails erhalten|Newsletter/);
 });
