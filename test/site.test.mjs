@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html'];
+const pages = ['index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -53,7 +53,7 @@ const FORMS = {
 
 test('scripts: one inline script per form page, none elsewhere, none with src', () => {
   for (const page of Object.keys(FORMS)) assert.equal(scriptsOf(read(page)).length, 1, page);
-  assert.equal(scriptsOf(read('impressum.html')).length + scriptsOf(read('datenschutz.html')).length, 0);
+  for (const page of ['impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html']) assert.equal(scriptsOf(read(page)).length, 0, page);
   for (const page of pages) {
     assert.doesNotMatch(read(page), /<script[^>]*\bsrc\s*=/i, `script src in ${page}`);
     assert.doesNotMatch(read(page), /<script[^>]*\btype\s*=\s*["']module/i);
@@ -125,7 +125,7 @@ test('Impressum: no placeholders, names the company and its register entry', () 
   const html = read('impressum.html');
   assert.doesNotMatch(html, /\[[A-ZÄÖÜ][^\]]*\]/);
   // § 5 DDG for a GmbH: legal form, representative, register, contact.
-  for (const part of [/GmbH/, /Vertreten durch/, /HRB \d+/, /mailto:/]) assert.match(html, part);
+  for (const part of [/GmbH/, /Vertreten durch/, /HRB \d+/, /mailto:/, /href="tel:\+49/]) assert.match(html, part);
 });
 
 // Hub page (Task 1)
@@ -306,4 +306,43 @@ test('firmen: demo shows the original next to the company edition and names what
   const changes = demo.match(/<ul class="custom">[\s\S]*?<\/ul>/)?.[0] ?? '';
   assert.ok((changes.match(/<li>/g) ?? []).length >= 4, 'list the customized parts');
   for (const part of [/Farbe/, /Logo/, /Pakete/, /Vorschaubild/]) assert.match(changes, part);
+});
+
+// Purchase terms: ExtCharge's Checkout links both pages in the withdrawal waiver (consent text).
+test('every page links AGB and Widerrufsbelehrung in the footer', () => {
+  for (const page of pages) {
+    const footer = read(page).match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.match(footer, /href="\/agb\.html"/, page);
+    assert.match(footer, /href="\/widerruf\.html"/, page);
+    assert.match(footer, /href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw">Vertrag widerrufen</, page);
+  }
+});
+
+test('widerruf: statutory model text for digital content, early expiry, model form', () => {
+  const html = read('widerruf.html');
+  for (const part of [/binnen vierzehn Tagen ohne Angabe von Gründen/, /ab dem Tag des Vertragsabschlusses/,
+    /Solytics GmbH/, /Hörsteiner Str\. 20a/, /mailto:/, /§ 356 Abs\. 5 BGB/, /ausdrücklich zugestimmt/,
+    /Muster-Widerrufsformular/, /Bestellt am/, /Bestätigung gemäß § 312f BGB/, /oder E-Mail\)/,
+    /das beigefügte\s+Muster-Widerrufsformular/, /einschließlich der Lieferkosten/, /href="tel:\+49/,
+    /Ende der Widerrufsbelehrung/, /senden Ihnen dabei die Bestätigung/,
+    /Sie können Ihr Widerrufsrecht\s+auch online unter <a href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw"/,
+    /Datum und der Uhrzeit\s+ihres Eingangs/]) assert.match(html, part);
+  // Statutory text verbatim; only the goods-return clauses (Gestaltungshinweis 5) stay out.
+  assert.doesNotMatch(html, /Rücksendung|zurückzusenden/);
+});
+
+test('agb: seller, contract, gross prices, Stripe, delivery, minors, withdrawal link', () => {
+  const html = read('agb.html');
+  for (const part of [/Solytics GmbH/, /Vertragsschluss/, /inklusive Umsatzsteuer/, /Stripe/,
+    /sofort nach der Zahlung/, /Minderjährige/, /href="\/widerruf\.html"/, /Stand:/,
+    /Vertragstext/, /korrigieren/, /href="tel:\+49/, /§ 110 BGB/, /Browser/, /Kopierschutz/]) assert.match(html, part);
+  // The expiry has four conditions; the AGB point to the notice instead of shortening them.
+  assert.doesNotMatch(html, /Widerrufsrecht erlischt, wenn/);
+  assert.doesNotMatch(html, /ec\.europa\.eu\/consumers\/odr/, 'the EU ODR platform closed on 20.07.2025');
+});
+
+test('datenschutz: purchases name Stripe, ExtCharge, browser storage, mail and retention', () => {
+  const html = read('datenschutz.html');
+  for (const part of [/Käufe in Spielen/, /Stripe Payments Europe/, /ExtCharge/, /localStorage/,
+    /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /Amazon Simple Email Service/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /§ 147 AO/, /acht Jahre/, /Datenübertragbarkeit/]) assert.match(html, part);
 });

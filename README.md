@@ -11,6 +11,8 @@ Hub site for **Blorbix Games**, a small game-dev team building web games. It lin
 | `docs/firmen/bestaetigt/index.html` | Own double opt-in page: the confirmation mail links here with `#t=<token>`, the page posts it to Launch Kit. Launch Kit's hosted page would say "you now get our emails" |
 | `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game; `firmen-demo.webp` and `one-more-bag-original.webp` (share images of the Kistenwerk demo and the original, compared on `/firmen/`) |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
+| `docs/agb.html` | Terms for in-game purchases (Solytics GmbH sells, Stripe pays, ExtCharge unlocks). Linked from the withdrawal waiver in ExtCharge's Checkout |
+| `docs/widerruf.html` | Withdrawal notice: statutory model text (Anlage 1 EGBGB) for digital content, early expiry under § 356 (5) BGB, model form |
 | `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, newsletter, company edition requests, One More Bag event counter) |
 | `docs/style.css` | Design: night blue `#15122e`, yellow `#ffe14d`, red `#ff4d5e` |
 | `docs/fonts/` | Rubik (body) and Fredoka (headings, by the Fredoka Project Authors, OFL 1.1): variable woff2, latin subset, self-hosted, licences `OFL.txt` and `OFL-Fredoka.txt` |
