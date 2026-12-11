@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eure Firma als Spiel – Blorbix Games</title>
+  <meta name="description" content="Wir bauen unser Browserspiel One More Bag in euren Farben und mit eurem Logo. Ihr verschickt es an Kunden und Team. Für die ersten 50 Firmen kostenlos.">
+  <link rel="canonical" href="https://blorbix.games/firmen/">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="hub firmen">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="back"><a href="/">← Blorbix Games</a></p>
+      <h1><span class="wordmark">Eure Firma als Spiel</span></h1>
+      <p class="lead">One More Bag ist unser Stapelspiel im Browser: Wie viel passt auf den Bus, bevor alles fällt? Wir bauen euch eine eigene Edition in euren Farben, mit eurem Logo. Kostenlos für die ersten 50 Firmen.</p>
+      <p class="cta"><a class="button" href="#anfrage">Edition anfragen</a> <span class="left">Noch <strong id="frei">50</strong> von 50 frei</span></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="shelf" aria-labelledby="steps-h">
+      <h2 id="steps-h">So läuft es</h2>
+      <ol class="steps">
+        <li><h3>Ihr fragt an</h3><p>Ihr füllt das Formular aus. Wir melden uns per Mail und fragen nach Logo und Farben.</p></li>
+        <li><h3>Wir bauen eure Edition</h3><p>Bus und Postkarte tragen eure Farben, Bus und Briefmarke euer Logo. Das dauert etwa eine Woche.</p></li>
+        <li><h3>Ihr verschickt den Link</h3><p>Per Mail, WhatsApp oder Newsletter an Kunden und Team. Das Spiel läuft im Browser, ohne App und ohne Anmeldung.</p></li>
+      </ol>
+    </section>
+
+    <section class="demo" aria-labelledby="demo-h">
+      <img src="/img/firmen-demo.webp" alt="Vorschaubild der Kistenwerk-Edition: ein oranger Bus voller Pakete, Paletten und Fässer" width="1200" height="630">
+      <div>
+        <h2 id="demo-h">Beispiel: Kistenwerk</h2>
+        <p>Kistenwerk ist eine erfundene Logistikfirma. In ihrer Edition stapelt ihr Pakete, Paletten und Fässer auf einen Bus in Kistenwerk-Orange. Dieses Bild erscheint, wenn jemand den Link teilt.</p>
+        <a class="button" href="https://play.blorbix.games/firmen-demo/">Kistenwerk-Edition spielen</a>
+      </div>
+    </section>
+
+    <section class="plans" aria-labelledby="plans-h">
+      <h2 id="plans-h">Basis oder Individuell</h2>
+      <table>
+        <thead><tr><th scope="col"><span class="sr">Leistung</span></th><th scope="col">Basis</th><th scope="col">Individuell</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Preis</th><td><strong>kostenlos</strong> für die ersten 50 Firmen</td><td><strong>ab 490 €</strong> zzgl. USt.</td></tr>
+          <tr><th scope="row">Bus und Postkarte in euren Farben</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Logo auf Bus und Briefmarke</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Link zu eurer Firma</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Teile aus unserer Bibliothek (Büro, Logistik, …)</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Deutsch oder Englisch</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Eigenes Vorschaubild fürs Teilen, etwa in WhatsApp</th><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Eigene Teile, zum Beispiel eure Produkte</th><td><span aria-hidden="true">–</span><span class="sr">nein</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+          <tr><th scope="row">Eigenes Fahrzeug</th><td><span aria-hidden="true">–</span><span class="sr">nein</span></td><td><span aria-hidden="true">✓</span><span class="sr">ja</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="news" id="anfrage" aria-labelledby="form-h">
+      <h2 id="form-h">Edition anfragen</h2>
+      <p>Die Anfrage ist unverbindlich. Wir melden uns per Mail.</p>
+      <form id="request" class="request" hidden novalidate>
+        <label>Euer Name <input name="name" type="text" autocomplete="name" maxlength="100" required></label>
+        <label>Firma <input name="firma" type="text" autocomplete="organization" maxlength="100" required></label>
+        <label>E-Mail <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></label>
+        <label>Website <input name="website" type="text" autocomplete="url" inputmode="url" placeholder="eure-firma.de" maxlength="200" required></label>
+        <label>Nachricht (optional) <textarea name="nachricht" rows="4" maxlength="400" placeholder="Was soll auf den Bus? Für wen ist die Edition?"></textarea></label>
+        <input class="hp" type="text" name="hp" aria-hidden="true" tabindex="-1" autocomplete="off">
+        <button class="button" type="submit">Edition anfragen</button>
+      </form>
+      <noscript><p>Das Formular braucht JavaScript. Schreibt uns sonst an die Adresse im <a href="/impressum.html">Impressum</a>.</p></noscript>
+      <p id="request-msg" class="msg" role="status" aria-live="polite"></p>
+      <p class="fine">Ihr bekommt zuerst eine Mail mit einem Bestätigungslink. Erst danach sehen wir eure Anfrage. Details in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+    </section>
+
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Fragen</h2>
+      <details>
+        <summary>Was kostet es später?</summary>
+        <p>Die Basis-Edition bleibt für die ersten 50 Firmen kostenlos, ohne Abo und ohne Laufzeit. Geld kostet nur, was ihr individuell bestellt. Den Preis nennen wir euch vorher.</p>
+      </details>
+      <details>
+        <summary>Was braucht ihr von uns?</summary>
+        <p>Euer Logo als PNG oder SVG, eure Farben und den Link, auf den das Spiel verweisen soll. Für Individuell zusätzlich Bilder der Teile, die auf den Bus sollen.</p>
+      </details>
+      <details>
+        <summary>Was wird gemessen?</summary>
+        <p>Nur anonyme Zählungen, etwa wie oft eure Edition gestartet oder geteilt wird. Keine Cookies, keine IP-Adressen, keine Kennung einzelner Spieler. Details in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      </details>
+      <details>
+        <summary>Warum ist die Basis-Edition kostenlos?</summary>
+        <p>Weil eure Spieler dabei auch uns kennenlernen: Die Edition verweist auf unser Hauptspiel und unseren Newsletter.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <a href="/impressum.html">Impressum</a>
+    <a href="/datenschutz.html">Datenschutz</a>
+  </footer>
+  <script>
+    // Launch Kit rejects names and attributes that look like links: domains, "://",
+    // line breaks, invisible characters. Defang them instead of losing the request.
+    function clean(s) {
+      return s.normalize('NFC')
+        .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+        .replace(/(?![\u200c-\u200f])\p{Cf}/gu, '')
+        .replace(/\s+/g, ' ').trim()
+        .replace(/^https?:\/*/i, '')
+        .replace(/^[\\/]+/, '')
+        .replace(/\/\//g, '/[/]')
+        .replace(/(www)[.\u2024\ufe12\ufe52\uff0e\u3002\uff61]/giu, '$1[.]')
+        .replace(/[.\u2024\ufe12\ufe52\uff0e\u3002\uff61](?=\p{L}{2})/gu, '[.]')
+        .slice(0, 500);
+    }
+
+    (function () {
+      var form = document.getElementById('request');
+      var msg = document.getElementById('request-msg');
+      var btn = form.querySelector('button');
+      form.hidden = false;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        var attrs = { firma: clean(form.firma.value), website: clean(form.website.value) };
+        if (form.nachricht.value.trim()) attrs.nachricht = clean(form.nachricht.value);
+        btn.disabled = true;
+        msg.textContent = '';
+        fetch('https://auth.solytics.de/t/blorbix-firmen/marketing/public/lead-capture', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: form.email.value.trim(), name: clean(form.name.value), segment: 'firmen-edition', attributes: attrs, hp: form.hp.value }),
+          signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+        }).then(function (r) {
+          if (r.ok) {
+            form.hidden = true;
+            msg.textContent = 'Danke! Schaut in euer Postfach und klickt auf den Bestätigungslink. Kommt keine Mail, schreibt uns an die Adresse im Impressum.';
+            return;
+          }
+          btn.disabled = false;
+          msg.textContent = r.status === 400 ? 'Bitte pr\u00fcft eure Angaben.'
+            : r.status === 429 ? 'Gerade zu viele Anfragen – bitte versucht es später noch mal.'
+            : 'Das hat nicht geklappt. Bitte versucht es noch mal.';
+        }).catch(function () {
+          btn.disabled = false;
+          msg.textContent = 'Das hat nicht geklappt. Bitte versucht es noch mal.';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

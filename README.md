@@ -6,10 +6,12 @@ Hub site for **Blorbix Games**, a small game-dev team building web games. It lin
 
 | Path | Purpose |
 |------|---------|
-| `docs/index.html` | Hub: Sprout, game shelf (One More Bag "Ab 16.12.", Snooze, placeholder), newsletter sign-up form |
-| `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game |
+| `docs/index.html` | Hub: Sprout, game shelf (One More Bag "Ab 16.12.", Snooze, placeholder), newsletter sign-up form (segment `blorbix-news-de`), teaser for `/firmen/` |
+| `docs/firmen/index.html` | "Eure Firma als Spiel": company editions of One More Bag, request form (tenant `blorbix-firmen`, segment `firmen-edition`, double opt-in). The counter "Noch X von 50 frei" (`#frei`) is edited by hand |
+| `docs/firmen/bestaetigt/index.html` | Own double opt-in page: the confirmation mail links here with `#t=<token>`, the page posts it to Launch Kit. Launch Kit's hosted page would say "you now get our emails" |
+| `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game; `firmen-demo.webp` (share image of the Kistenwerk demo) |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
-| `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, newsletter, One More Bag event counter) |
+| `docs/datenschutz.html` | Privacy notice (GitHub Pages hosting, newsletter, company edition requests, One More Bag event counter) |
 | `docs/style.css` | Design: night blue `#15122e`, yellow `#ffe14d`, red `#ff4d5e` |
 | `docs/fonts/` | Rubik (body) and Fredoka (headings, by the Fredoka Project Authors, OFL 1.1): variable woff2, latin subset, self-hosted, licences `OFL.txt` and `OFL-Fredoka.txt` |
 | `docs/CNAME` | Custom domain for GitHub Pages |
@@ -33,7 +35,11 @@ The old name `nexar.games` (registered until 2027-12-05, no auto-renew) redirect
 
 ## Privacy
 
-No cookies, no analytics, no third-party requests. No names, photos or locations of team members. Only GitHub's server logs see visitor IPs; the privacy page says so.
+No cookies, no analytics, no third-party requests. The request form defangs free text (`clean()`), because Launch Kit rejects names and attributes that look like links. No names, photos or locations of team members. Only GitHub's server logs see visitor IPs; the privacy page says so.
+
+## Company requests
+
+Requests sit in their own Launch Kit tenant `blorbix-firmen`. Launch Kit keeps one contact per address and tenant; in the newsletter tenant a subscriber's request would lose its company data. The privacy page promises deletion once a request is done: delete the contact in `blorbix-firmen` by hand then.
 
 ## Legal
 

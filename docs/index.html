@@ -66,6 +66,12 @@
         </article>
       </div>
     </section>
+
+    <section class="b2b" aria-labelledby="b2b-h">
+      <h2 id="b2b-h">Eure Firma als Spiel</h2>
+      <p>Wir bauen One More Bag in euren Farben, mit eurem Logo. Ihr verschickt es an Kunden und Team. Für die ersten 50 Firmen kostenlos.</p>
+      <a class="button" href="/firmen/">Mehr erfahren</a>
+    </section>
   </main>
 
   <footer>
@@ -86,12 +92,12 @@
         fetch('https://auth.solytics.de/t/blorbix/marketing/public/lead-capture', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: form.email.value.trim(), name: '', segment: 'blorbix-news', hp: form.hp.value }),
+          body: JSON.stringify({ email: form.email.value.trim(), name: '', segment: 'blorbix-news-de', hp: form.hp.value }),
           signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
         }).then(function (r) {
           if (r.ok) {
             form.hidden = true;
-            msg.textContent = 'Fast geschafft \u2013 falls du noch nicht eingetragen bist, bekommst du gleich eine Mail mit einem Best\u00e4tigungslink. Die Mail ist auf Englisch.';
+            msg.textContent = 'Fast geschafft \u2013 falls du noch nicht eingetragen bist, bekommst du gleich eine Mail mit einem Best\u00e4tigungslink.';
             return;
           }
           btn.disabled = false;

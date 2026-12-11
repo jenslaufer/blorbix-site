@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anfrage bestätigen – Blorbix Games</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <main class="text">
+    <p><a href="/firmen/">← Eure Firma als Spiel</a></p>
+    <h1>Eure Anfrage</h1>
+    <p id="wait">Ein Klick noch, dann sehen wir eure Anfrage.</p>
+    <p><button class="button" id="go" type="button" hidden>Anfrage bestätigen</button></p>
+    <p id="ok" hidden>Danke, eure Anfrage ist bestätigt. Wir melden uns per Mail bei euch.</p>
+    <p id="invalid" hidden>Dieser Link ist nicht mehr gültig. Vielleicht habt ihr schon bestätigt, oder er ist älter als 7 Tage. Fragt sonst einfach noch mal über das <a href="/firmen/#anfrage">Formular</a> an.</p>
+    <p id="skip" hidden>Diese Adresse hat sich bei uns abgemeldet. Schreibt uns bitte an die Adresse im <a href="/impressum.html">Impressum</a>.</p>
+    <p id="error" hidden>Das hat nicht geklappt. Bitte versucht es gleich noch mal.</p>
+    <noscript><p>Zum Bestätigen braucht diese Seite JavaScript. Schreibt uns sonst an die Adresse im <a href="/impressum.html">Impressum</a>.</p></noscript>
+  </main>
+  <footer>
+    <a href="/impressum.html">Impressum</a>
+    <a href="/datenschutz.html">Datenschutz</a>
+  </footer>
+  <script>
+    // The confirmation mail links here with #t=<token>; the fragment never reaches a server log.
+    // Confirm only on a click: mail scanners open links and run scripts.
+    (function () {
+      var token = /(?:^#|&)t=([^&]+)/.exec(location.hash);
+      var go = document.getElementById('go');
+      function show(id, done) {
+        document.getElementById('wait').hidden = true;
+        ['ok', 'invalid', 'skip', 'error'].forEach(function (k) { document.getElementById(k).hidden = k !== id; });
+        go.hidden = !!done;
+        go.disabled = false;
+        // A used or dead token has no reason to stay in the address bar; keep it for a retry after an error.
+        if (done && history.replaceState) history.replaceState(null, '', location.pathname);
+      }
+      if (!token) return show('invalid', true);
+      go.hidden = false;
+      go.addEventListener('click', function () {
+        go.disabled = true;
+        fetch('https://auth.solytics.de/t/blorbix-firmen/marketing/public/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: token[1] }),
+          signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+        }).then(function (r) {
+          if (r.status === 404) return show('invalid', true);
+          if (!r.ok) return show('error');
+          return r.json().then(function (j) { show(j.status === 'unsubscribed' ? 'skip' : 'ok', true); });
+        }).catch(function () { show('error'); });
+      });
+    })();
+  </script>
+</body>
+</html>
