@@ -341,5 +341,5 @@ test('agb: seller, contract, gross prices, Stripe, delivery, minors, withdrawal 
 test('datenschutz: purchases name Stripe, ExtCharge, browser storage, mail and retention', () => {
   const html = read('datenschutz.html');
   for (const part of [/Käufe in Spielen/, /Stripe Payments Europe/, /ExtCharge/, /localStorage/,
-    /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /Amazon Simple Email Service/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /§ 147 AO/]) assert.match(html, part);
+    /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /Amazon Simple Email Service/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /§ 147 AO/, /acht Jahre/, /Datenübertragbarkeit/]) assert.match(html, part);
 });
