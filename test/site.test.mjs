@@ -197,14 +197,16 @@ test('README: no Roblox', () => {
 // Company editions page (/firmen/)
 const firmen = () => read('firmen/index.html');
 
-test('firmen: indexable, headline, free offer for the first 50, counter', () => {
+test('firmen: indexable, headline, free for the first 10, then 990 €, counter', () => {
   const html = firmen();
   assert.doesNotMatch(html, /noindex/);
   assert.match(html, /<link rel="canonical" href="https:\/\/blorbix\.games\/firmen\/">/);
   assert.match(html, /<meta name="description" content="[^"]{50,}">/);
   assert.match(html, /<h1>[\s\S]*Eure Firma als Spiel[\s\S]*<\/h1>/);
-  assert.match(html, /ersten 50 Firmen/);
-  assert.match(html, /Noch <strong id="frei">\d+<\/strong> von 50 frei/);
+  assert.match(html, /ersten 10 Firmen/);
+  assert.match(html, /990\s*€ zzgl\. USt\./);
+  assert.doesNotMatch(html, /50 Firmen|von 50|490/);
+  assert.match(html, /Noch <strong id="frei">\d+<\/strong> von 10 frei/);
 });
 
 test('firmen: three steps, demo edition, no unapproved club', () => {
@@ -218,7 +220,7 @@ test('firmen: three steps, demo edition, no unapproved club', () => {
 
 test('firmen: Basis vs Individuell table with price', () => {
   const table = firmen().match(/<table[\s\S]*?<\/table>/)?.[0] ?? '';
-  for (const part of [/Basis/, /Individuell/, /kostenlos/, /ab 490\s*€/, /Logo/, /Vorschaubild/, /eigene Teile/i]) assert.match(table, part);
+  for (const part of [/Basis/, /Individuell/, /kostenlos/, /990\s*€/, /Logo/, /Vorschaubild/, /eigene Teile/i]) assert.match(table, part);
 });
 
 test('firmen: request form with name, company, email, website, optional message', () => {
@@ -266,8 +268,9 @@ test('firmen: script cleans free text so Launch Kit\'s link rule accepts it', ()
   assert.equal(clean('evil\u2024com x\ufe52yz'), 'evil[.]com x[.]yz');
 });
 
-test('index: links the company editions page', () => {
+test('index: links the company editions page with the same offer', () => {
   assert.match(read('index.html'), /href="\/firmen\/"/);
+  assert.match(read('index.html'), /ersten 10 Firmen kostenlos, danach 990\s*€/);
 });
 
 test('firmen: table marks have text for screen readers', () => {
