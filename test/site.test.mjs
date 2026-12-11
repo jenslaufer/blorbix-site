@@ -349,3 +349,13 @@ test('datenschutz: purchases name Stripe, ExtCharge, browser storage, mail and r
   for (const part of [/Käufe in Spielen/, /Stripe Payments Europe/, /ExtCharge/, /localStorage/,
     /§ 25 Abs\. 2 Nr\. 2 TDDDG/, /Amazon Simple Email Service/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /§ 147 AO/, /acht Jahre/, /Datenübertragbarkeit/]) assert.match(html, part);
 });
+
+test('datenschutz: mail via Amazon SES names the transfer to the USA and its basis, for newsletter and purchases', () => {
+  const html = read('datenschutz.html');
+  for (const h of ['Newsletter', 'Käufe in Spielen']) {
+    const sec = html.split(`<h2>${h}</h2>`)[1].split('<h2>')[0];
+    assert.match(sec, /Rechenzentren in den USA/, h);
+    assert.match(sec, /EU-US Data Privacy Framework/, h);
+    assert.match(sec, /Standardvertragsklauseln/, h);
+  }
+});
