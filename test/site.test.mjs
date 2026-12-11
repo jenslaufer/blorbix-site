@@ -131,14 +131,13 @@ test('Impressum: no placeholders, names the company and its register entry', () 
 // Hub page (Task 1)
 const PLAY = 'https://play.blorbix.games';
 
-test('index: links Snooze; no dead link to One More Bag', () => {
+test('index: links Snooze and One More Bag', () => {
   const html = read('index.html');
   assert.ok(html.includes(`href="${PLAY}/snooze/"`), 'index misses link to /snooze/');
-  // Interim until launch 16.12.
-  assert.ok(!html.includes(`${PLAY}/one-more-bag/`), 'index links to unreleased /one-more-bag/');
+  assert.ok(html.includes(`href="${PLAY}/one-more-bag/"`), 'index misses link to /one-more-bag/');
 });
 
-test('index: game cards show age label; released games "Gratis spielen", One More Bag its date', () => {
+test('index: game cards show age label; both released games "Gratis spielen"', () => {
   const cards = read('index.html').match(/<article class="card[^>]*>[\s\S]*?<\/article>/g) ?? [];
   assert.ok(cards.length >= 3, 'two games and one placeholder card expected');
   for (const card of cards) {
@@ -146,9 +145,8 @@ test('index: game cards show age label; released games "Gratis spielen", One Mor
     assert.match(card, /Ab 0 Jahren/);
   }
   const bag = cards.find((c) => /card-bag/.test(c)) ?? '';
-  assert.match(bag, /Ab 16\.12\./);
-  assert.doesNotMatch(bag, /<a /);
-  assert.equal(cards.filter((c) => /Gratis spielen/.test(c)).length, 1);
+  assert.match(bag, /<a class="stretch" href="https:\/\/play\.blorbix\.games\/one-more-bag\/">One More Bag<\/a>/);
+  assert.equal(cards.filter((c) => /Gratis spielen/.test(c)).length, 2);
 });
 
 test('index: placeholder card for game 3 has no image', () => {
