@@ -314,6 +314,7 @@ test('every page links AGB and Widerrufsbelehrung in the footer', () => {
     const footer = read(page).match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
     assert.match(footer, /href="\/agb\.html"/, page);
     assert.match(footer, /href="\/widerruf\.html"/, page);
+    assert.match(footer, /href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw">Vertrag widerrufen</, page);
   }
 });
 
@@ -323,7 +324,9 @@ test('widerruf: statutory model text for digital content, early expiry, model fo
     /Solytics GmbH/, /Hörsteiner Str\. 20a/, /mailto:/, /§ 356 Abs\. 5 BGB/, /ausdrücklich zugestimmt/,
     /Muster-Widerrufsformular/, /Bestellt am/, /Bestätigung gemäß § 312f BGB/, /oder E-Mail\)/,
     /das beigefügte\s+Muster-Widerrufsformular/, /einschließlich der Lieferkosten/, /href="tel:\+49/,
-    /Ende der Widerrufsbelehrung/, /senden Ihnen dabei die Bestätigung/]) assert.match(html, part);
+    /Ende der Widerrufsbelehrung/, /senden Ihnen dabei die Bestätigung/,
+    /Sie können Ihr Widerrufsrecht\s+auch online unter <a href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw"/,
+    /Datum und der Uhrzeit\s+ihres Eingangs/]) assert.match(html, part);
   // Statutory text verbatim; only the goods-return clauses (Gestaltungshinweis 5) stay out.
   assert.doesNotMatch(html, /Rücksendung|zurückzusenden/);
 });
