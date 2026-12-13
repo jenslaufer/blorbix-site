@@ -10,6 +10,7 @@ Hub site for **Blorbix Games**, a small game-dev team building web games. It lin
 | `docs/en/index.html` | English copy of the hub (segment `blorbix-news`). Both hubs link each other via hreflang and a language link; company and legal pages stay German, linked as such. Edit both hubs together |
 | `docs/firmen/index.html` | "Eure Firma als Spiel": company editions of One More Bag, request form (tenant `blorbix-firmen`, segment `firmen-edition`, double opt-in). Pricing: first 10 free, then 990 € zzgl. USt. The counter "Noch X von 10 frei" (`#frei`) is edited by hand |
 | `docs/firmen/bestaetigt/index.html` | Own double opt-in page: the confirmation mail links here with `#t=<token>`, the page posts it to Launch Kit. Launch Kit's hosted page would say "you now get our emails" |
+| `docs/en/firmen/index.html`, `docs/en/firmen/confirmed/index.html` | English copies of the company page and its confirm page: segment `firmen-edition-en` in tenant `blorbix-firmen` (English confirm mail `firmen-confirm-en`, confirm_page_url → `/en/firmen/confirmed/`). Keep the `#frei` counter equal on both pages (a test checks it) |
 | `docs/img/` | Hand-drawn SVG art: `sprout.svg` (mascot), key art per game; `firmen-demo.webp` and `one-more-bag-original.webp` (share images of the Kistenwerk demo and the original, compared on `/firmen/`) |
 | `docs/impressum.html` | Legal notice (§ 5 DDG) |
 | `docs/agb.html` | Terms for in-game purchases (Solytics GmbH sells, Stripe pays, ExtCharge unlocks). Linked from the withdrawal waiver in ExtCharge's Checkout |

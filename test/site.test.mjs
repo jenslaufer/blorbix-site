@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'en/index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
+const pages = ['index.html', 'en/index.html', 'en/firmen/index.html', 'en/firmen/confirmed/index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -50,6 +50,8 @@ const FORMS = {
   'en/index.html': [`${LK}/blorbix/marketing/public/lead-capture`, 'blorbix-news'],
   'firmen/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'firmen-edition'],
   'firmen/bestaetigt/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
+  'en/firmen/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'firmen-edition-en'],
+  'en/firmen/confirmed/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
 };
 
 test('scripts: one inline script per form page, none elsewhere, none with src', () => {
@@ -390,7 +392,70 @@ test('en: English sign-up form, games, German age label, legal pages marked Germ
   const cards = html.match(/<article class="card[^>]*>[\s\S]*?<\/article>/g) ?? [];
   assert.equal(cards.length, 3);
   for (const c of cards) if (!/card-soon/.test(c)) assert.match(c, /Ab 0 Jahren/);
-  assert.match(html, /href="\/firmen\/"[^>]*hreflang="de"/);
+  assert.match(html, /href="\/en\/firmen\/"/);
   for (const f of ['impressum', 'datenschutz', 'agb', 'widerruf']) assert.match(html, new RegExp(`href="/${f}\\.html"[^>]*hreflang="de"`));
   assert.doesNotMatch(html, /Anmelden|Unsere Spiele|Gratis/);
+});
+
+// English company page (/en/firmen/): same offer and form, own segment with an English confirm mail.
+const firmenEn = () => read('en/firmen/index.html');
+const FIRMEN = { de: 'https://blorbix.games/firmen/', en: 'https://blorbix.games/en/firmen/' };
+
+for (const [page, self] of [['firmen/index.html', FIRMEN.de], ['en/firmen/index.html', FIRMEN.en]]) {
+  test(`${page}: hreflang de/en/x-default and a self canonical`, () => {
+    const head = read(page).match(/<head>[\s\S]*?<\/head>/)[0];
+    for (const [lang, href] of [['de', FIRMEN.de], ['en', FIRMEN.en], ['x-default', FIRMEN.de]]) {
+      assert.ok(head.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`), `hreflang ${lang}`);
+    }
+    assert.ok(head.includes(`<link rel="canonical" href="${self}">`), 'canonical');
+  });
+}
+
+test('firmen language links both ways', () => {
+  assert.match(firmen(), /<a [^>]*href="\/en\/firmen\/"[^>]*hreflang="en"[^>]*>English<\/a>/);
+  assert.match(firmenEn(), /<a [^>]*href="\/firmen\/"[^>]*hreflang="de"[^>]*>Deutsch<\/a>/);
+});
+
+test('en/firmen: English offer, same price and counter as the German page', () => {
+  const html = firmenEn();
+  assert.doesNotMatch(html, /noindex/);
+  assert.match(html, /<h1>[\s\S]*Your company as a game[\s\S]*<\/h1>/);
+  assert.match(html, /first 10 companies/);
+  for (const m of html.replace(/<[^>]+>/g, '').matchAll(/€990.{0,10}/g)) assert.match(m[0], /excl\. VAT/, `price without VAT note: ${m[0]}`);
+  const frei = (h) => h.match(/<strong id="frei">(\d+)<\/strong>/)?.[1];
+  assert.equal(frei(html), frei(firmen()), 'counter differs from the German page');
+  assert.match(html, /<strong id="frei">\d+<\/strong> of 10 left/);
+  assert.ok(html.includes(`href="${PLAY}/firmen-demo/"`));
+  assert.match(html, /demo[^.]*German/i, 'say the demo game is German');
+  const steps = html.match(/<ol class="steps">[\s\S]*?<\/ol>/)?.[0] ?? '';
+  assert.equal((steps.match(/<li>/g) ?? []).length, 3);
+  assert.match(html, /<span class="sr">yes<\/span>/);
+  assert.match(html, /<span class="sr">no<\/span>/);
+  assert.doesNotMatch(html, /Eure|Anfrage|kostenlos|zzgl/);
+});
+
+test('en/firmen: form fields and clean() match the German page', () => {
+  const html = firmenEn();
+  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
+  const field = (name) => form.match(new RegExp(`<(?:input|textarea)[^>]*name="${name}"[^>]*>`))?.[0] ?? '';
+  for (const name of ['name', 'firma', 'email', 'website']) assert.match(field(name), /required/, `${name} required`);
+  assert.doesNotMatch(field('nachricht'), /required/);
+  assert.match(field('hp'), /aria-hidden="true"/);
+  const cleanOf = (h) => scriptsOf(h)[0][2].match(/function clean\([\s\S]*?\n {4}\}/)?.[0];
+  assert.equal(cleanOf(html), cleanOf(firmen()), 'clean() must stay identical');
+  assert.match(html, /confirmation link[\s\S]*href="\/datenschutz\.html"/);
+});
+
+test('en/firmen/confirmed: English confirm page, noindex, click to confirm, fragment token', () => {
+  const html = read('en/firmen/confirmed/index.html');
+  assert.match(html, /noindex/);
+  assert.match(html, /no-referrer/);
+  const js = scriptsOf(html)[0][2];
+  assert.match(js, /location\.hash/);
+  assert.doesNotMatch(js, /location\.search|decodeURIComponent/);
+  assert.match(js, /history\.replaceState/);
+  assert.match(js, /addEventListener\('click'[\s\S]*fetch\(/);
+  assert.match(html, /<button[^>]*id="go"[^>]*>Confirm request<\/button>/);
+  for (const text of [/request is confirmed/, /no longer valid/]) assert.match(html, text);
+  assert.match(html, /href="\/en\/firmen\/"/);
 });
