@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
+const pages = ['index.html', 'en/index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -20,12 +20,12 @@ for (const page of pages) {
 }
 
 for (const page of pages) {
-  test(`${page}: German, no iframes, no external resources`, () => {
+  test(`${page}: ${page.startsWith('en/') ? 'English' : 'German'}, no iframes, no external resources`, () => {
     const html = read(page);
-    assert.match(html, /<html lang="de">/);
+    assert.match(html, page.startsWith('en/') ? /<html lang="en">/ : /<html lang="de">/);
     assert.doesNotMatch(html, /<iframe|cookie\s*=/i);
     // Every loaded resource stays on this site — no fonts, CDNs or trackers. Plain <a> links may leave.
-    for (const [, url] of html.matchAll(/(?:src="|<link(?![^>]*rel="canonical")[^>]*href=")([^"]+)"/g)) {
+    for (const [, url] of html.matchAll(/(?:src="|<link(?![^>]*rel="(?:canonical|alternate)")[^>]*href=")([^"]+)"/g)) {
       assert.doesNotMatch(url, /^(https?:)?\/\//, `external URL in ${page}: ${url}`);
     }
   });
@@ -47,6 +47,7 @@ const scriptsOf = (html) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/scr
 // so a newsletter subscriber's request would lose its company data in the shared tenant.
 const FORMS = {
   'index.html': [`${LK}/blorbix/marketing/public/lead-capture`, 'blorbix-news-de'],
+  'en/index.html': [`${LK}/blorbix/marketing/public/lead-capture`, 'blorbix-news'],
   'firmen/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'firmen-edition'],
   'firmen/bestaetigt/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
 };
@@ -358,4 +359,38 @@ test('datenschutz: mail via Amazon SES names the transfer to the USA and its bas
     assert.match(sec, /EU-US Data Privacy Framework/, h);
     assert.match(sec, /Standardvertragsklauseln/, h);
   }
+});
+
+// English homepage (/en/): same hub, English text, linked to the German one for search engines.
+const HOME = { de: 'https://blorbix.games/', en: 'https://blorbix.games/en/' };
+
+for (const [page, self] of [['index.html', HOME.de], ['en/index.html', HOME.en]]) {
+  test(`${page}: hreflang de/en/x-default and a self canonical`, () => {
+    const head = read(page).match(/<head>[\s\S]*?<\/head>/)[0];
+    assert.ok(head.includes(`<link rel="alternate" hreflang="de" href="${HOME.de}">`), 'hreflang de');
+    assert.ok(head.includes(`<link rel="alternate" hreflang="en" href="${HOME.en}">`), 'hreflang en');
+    assert.ok(head.includes(`<link rel="alternate" hreflang="x-default" href="${HOME.de}">`), 'x-default');
+    assert.ok(head.includes(`<link rel="canonical" href="${self}">`), 'canonical');
+  });
+}
+
+test('language links: German page links English, English page links Deutsch', () => {
+  assert.match(read('index.html'), /<a [^>]*href="\/en\/"[^>]*hreflang="en"[^>]*>English<\/a>/);
+  assert.match(read('en/index.html'), /<a [^>]*href="\/"[^>]*hreflang="de"[^>]*>Deutsch<\/a>/);
+});
+
+test('en: English sign-up form, games, German age label, legal pages marked German', () => {
+  const html = read('en/index.html');
+  const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
+  assert.match(form, /I am at least 16 years old/);
+  assert.match(form, /<button[^>]*>Sign up<\/button>/);
+  assert.match(form, /<input[^>]*name="hp"[^>]*aria-hidden="true"/);
+  assert.match(html, /<noscript>[\s\S]*JavaScript[\s\S]*<\/noscript>/);
+  assert.ok(html.includes(`href="${PLAY}/one-more-bag/"`) && html.includes(`href="${PLAY}/snooze/"`));
+  const cards = html.match(/<article class="card[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  assert.equal(cards.length, 3);
+  for (const c of cards) if (!/card-soon/.test(c)) assert.match(c, /Ab 0 Jahren/);
+  assert.match(html, /href="\/firmen\/"[^>]*hreflang="de"/);
+  for (const f of ['impressum', 'datenschutz', 'agb', 'widerruf']) assert.match(html, new RegExp(`href="/${f}\\.html"[^>]*hreflang="de"`));
+  assert.doesNotMatch(html, /Anmelden|Unsere Spiele/);
 });
