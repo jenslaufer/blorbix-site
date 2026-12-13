@@ -392,5 +392,5 @@ test('en: English sign-up form, games, German age label, legal pages marked Germ
   for (const c of cards) if (!/card-soon/.test(c)) assert.match(c, /Ab 0 Jahren/);
   assert.match(html, /href="\/firmen\/"[^>]*hreflang="de"/);
   for (const f of ['impressum', 'datenschutz', 'agb', 'widerruf']) assert.match(html, new RegExp(`href="/${f}\\.html"[^>]*hreflang="de"`));
-  assert.doesNotMatch(html, /Anmelden|Unsere Spiele/);
+  assert.doesNotMatch(html, /Anmelden|Unsere Spiele|Gratis/);
 });
