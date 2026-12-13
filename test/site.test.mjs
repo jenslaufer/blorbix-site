@@ -320,7 +320,7 @@ test('every page links AGB and Widerrufsbelehrung in the footer', () => {
     const footer = read(page).match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
     assert.match(footer, /href="\/agb\.html"/, page);
     assert.match(footer, /href="\/widerruf\.html"/, page);
-    assert.match(footer, /href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw">Vertrag widerrufen</, page);
+    assert.match(footer, /href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw"( lang="de")?>Vertrag widerrufen</, page);
   }
 });
 
@@ -458,4 +458,38 @@ test('en/firmen/confirmed: English confirm page, noindex, click to confirm, frag
   assert.match(html, /<button[^>]*id="go"[^>]*>Confirm request<\/button>/);
   for (const text of [/request is confirmed/, /no longer valid/]) assert.match(html, text);
   assert.match(html, /href="\/en\/firmen\/"/);
+});
+
+// Sitemap for Search Console (domain property sc-domain:blorbix.games covers play.blorbix.games).
+test('robots.txt allows crawling and names the sitemap', () => {
+  const robots = read('robots.txt');
+  assert.match(robots, /^User-agent: \*$/m);
+  assert.doesNotMatch(robots, /^Disallow: \/\s*$/m);
+  assert.match(robots, /^Sitemap: https:\/\/blorbix\.games\/sitemap\.xml$/m);
+});
+
+test('sitemap lists every indexable page, each file exists, hreflang pairs included', () => {
+  const xml = read('sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  for (const page of ['', 'en/', 'firmen/', 'en/firmen/']) {
+    assert.ok(locs.includes(`https://blorbix.games/${page}`), `sitemap misses /${page}`);
+  }
+  assert.ok(locs.includes('https://play.blorbix.games/one-more-bag/'), 'sitemap misses the game');
+  for (const loc of locs.filter((l) => l.startsWith('https://blorbix.games/'))) {
+    const path = loc.slice('https://blorbix.games/'.length);
+    assert.ok(existsSync(new URL(path === '' || path.endsWith('/') ? `${path}index.html` : path, root)), `missing file for ${loc}`);
+    assert.doesNotMatch(read(path === '' || path.endsWith('/') ? `${path}index.html` : path), /noindex/, `${loc} is noindex`);
+  }
+  assert.doesNotMatch(xml, /bestaetigt|confirmed/, 'confirm pages are noindex');
+  assert.match(xml, /<xhtml:link rel="alternate" hreflang="en" href="https:\/\/blorbix\.games\/en\/firmen\/"\/>/);
+});
+
+test('English pages mark German link text with lang="de"', () => {
+  for (const page of ['en/index.html', 'en/firmen/index.html', 'en/firmen/confirmed/index.html']) {
+    assert.match(read(page), /<a href="https:\/\/pay\.extcharge\.com\/[^"]+\/withdraw" lang="de">Vertrag widerrufen<\/a>/, page);
+  }
+});
+
+test('datenschutz: names the English company form too', () => {
+  assert.match(read('datenschutz.html'), /href="\/en\/firmen\/"/);
 });
