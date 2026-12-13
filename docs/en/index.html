@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blorbix Games – Small games for your browser</title>
+  <meta name="description" content="Blorbix Games makes its own games that you play right in your browser: free, no sign-up. Find all our games here.">
+  <link rel="canonical" href="https://blorbix.games/en/">
+  <link rel="alternate" hreflang="de" href="https://blorbix.games/">
+  <link rel="alternate" hreflang="en" href="https://blorbix.games/en/">
+  <link rel="alternate" hreflang="x-default" href="https://blorbix.games/">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="hub">
+  <a class="lang-link" href="/" lang="de" hreflang="de">Deutsch</a>
+  <header class="hero">
+    <div class="hero-text">
+      <h1>
+        <span class="wordmark">BLORBIX</span>
+        <span class="studios">Games</span>
+      </h1>
+      <p class="lead">We make small games you play right in your browser. No sign-up, nothing to install.</p>
+    </div>
+    <div class="peek"><img src="/img/sprout.svg" alt="Sprout, the Blorbix Games mascot" width="172" height="164"></div>
+  </header>
+
+  <main>
+    <section class="news" aria-labelledby="news-h">
+      <h2 id="news-h">New games by email</h2>
+      <p>We email you when a new game comes out.</p>
+      <form id="signup" hidden novalidate>
+        <label class="sr" for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+        <label class="check"><input type="checkbox" name="age" required> I am at least 16 years old</label>
+        <button class="button" type="submit">Sign up</button>
+        <input class="hp" type="text" name="hp" aria-hidden="true" tabindex="-1" autocomplete="off">
+      </form>
+      <noscript><p>Signing up needs JavaScript.</p></noscript>
+      <p id="signup-msg" class="msg" role="status" aria-live="polite"></p>
+      <p class="fine">We add you only after you confirm. Every newsletter has an unsubscribe link. Details in our <a href="/datenschutz.html" hreflang="de">privacy policy</a> (in German).</p>
+    </section>
+
+    <section class="shelf" aria-labelledby="games">
+      <h2 id="games">Our games</h2>
+      <div class="cards">
+        <article class="card card-bag">
+          <img src="/img/one-more-bag-christmas.webp" alt="A green and beige bus in the snow, its roof stacked with presents, a gingerbread house, a snowman, a Christmas tree and a cow in a Santa hat" width="800" height="600">
+          <div class="card-body">
+            <h3><a class="stretch" href="https://play.blorbix.games/one-more-bag/">One More Bag – Christmas Edition</a></h3>
+            <p>Stack bags, suitcases and presents on the bus roof. How high can you go before it all comes down?</p>
+            <p class="meta"><span class="age" lang="de">Ab 0 Jahren</span> <span class="play">Play free</span></p>
+          </div>
+        </article>
+
+        <article class="card card-snooze">
+          <img src="/img/snooze.svg" alt="A person asleep in bed under a night sky" width="400" height="300">
+          <div class="card-body">
+            <h3><a class="stretch" href="https://play.blorbix.games/snooze/">Snooze</a></h3>
+            <p>You just want five more minutes of sleep. Alarm clocks, a rooster and even a volcano get in the way.</p>
+            <p class="meta"><span class="age" lang="de">Ab 0 Jahren</span> <span class="play">Play free</span></p>
+          </div>
+        </article>
+
+        <article class="card card-soon">
+          <div class="soon-art" aria-hidden="true">3</div>
+          <div class="card-body">
+            <h3>Game no. 3 in the works</h3>
+            <p>Our next game will show up here.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="b2b" aria-labelledby="b2b-h">
+      <h2 id="b2b-h">Your company as a game</h2>
+      <p>We build One More Bag in your colours, with your logo, for you to send to customers and your team. Free for the first 10 companies, then €990 plus VAT. The offer page is in German.</p>
+      <a class="button" href="/firmen/" hreflang="de">Learn more (German)</a>
+    </section>
+  </main>
+
+  <footer>
+    <a href="/impressum.html" hreflang="de">Imprint</a>
+    <a href="/datenschutz.html" hreflang="de">Privacy</a>
+    <a href="/agb.html" hreflang="de">Terms</a>
+    <a href="/widerruf.html" hreflang="de">Withdrawal</a>
+    <a href="https://pay.extcharge.com/extension/one-more-bag-0660be/withdraw">Vertrag widerrufen</a>
+  </footer>
+  <script>
+    (function () {
+      var form = document.getElementById('signup');
+      var msg = document.getElementById('signup-msg');
+      var btn = form.querySelector('button');
+      form.hidden = false;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        btn.disabled = true;
+        msg.textContent = '';
+        fetch('https://auth.solytics.de/t/blorbix/marketing/public/lead-capture', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: form.email.value.trim(), name: '', segment: 'blorbix-news', hp: form.hp.value }),
+          signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
+        }).then(function (r) {
+          if (r.ok) {
+            form.hidden = true;
+            msg.textContent = 'Almost done \u2013 if you are not on the list yet, you will get an email with a confirmation link.';
+            return;
+          }
+          btn.disabled = false;
+          msg.textContent = r.status === 400 ? 'Please check your email address.'
+            : r.status === 429 ? 'Too many sign-ups right now \u2013 please try again later.'
+            : 'That did not work. Please try again.';
+        }).catch(function () {
+          btn.disabled = false;
+          msg.textContent = 'That did not work. Please try again.';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

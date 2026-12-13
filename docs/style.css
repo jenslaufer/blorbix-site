@@ -344,3 +344,6 @@ footer a {
 .text .button { border: 0; cursor: pointer; background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
 .text .button[hidden] { display: none; }
 .text .button:disabled { opacity: 0.6; cursor: wait; }
+
+/* Language link (German ↔ English homepage), top right above the hero */
+.lang-link { position: absolute; top: 1rem; right: 1.25rem; z-index: 2; font-weight: 600; color: #f6f3ff; background: var(--bg); padding: .2rem .7rem; border-radius: 1rem; }
