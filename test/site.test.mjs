@@ -228,7 +228,7 @@ test('firmen: indexable, new headline, pilot counter, old Kistenwerk offer gone'
   assert.match(html, /<meta name="description" content="[^"]{50,}">/);
   assert.equal(text(html.match(/<h1>[\s\S]*?<\/h1>/)[0]).trim(), 'Erst spielen eure Kunden. Dann schreiben sie euch.');
   assert.match(html, /Noch <strong id="frei">\d+<\/strong> Pilotplätze frei\. Die Pilotfirmen wählen wir aus\./);
-  assert.match(html, /keine Firma für eine eigene Version bezahlt/, 'say plainly that nobody has paid yet');
+  assert.match(html, /keine Firma für One More Bag mit ihrem Namen bezahlt/, 'say plainly that nobody has paid yet');
   assert.doesNotMatch(html, /Kistenwerk|Edition anfragen|firmen-demo\/|firmen-demo\.webp|Eure Firma als Spiel|ersten 10|von 10|490/);
 });
 
@@ -253,7 +253,7 @@ test('firmen: pen vs. game, two columns, four rows', () => {
   assert.equal((table.match(/<th scope="col">/g) ?? []).length, 2);
   assert.equal((table.match(/<tr>/g) ?? []).length, 5, 'header plus four rows');
   assert.match(table, /Kugelschreiber, Kalender, Flyer/);
-  assert.match(table, /Euer Spiel/);
+  assert.match(table, /One More Bag mit eurem Namen/);
 });
 
 test('firmen: three steps from game to WhatsApp, three steps to the link', () => {
@@ -265,10 +265,17 @@ test('firmen: three steps from game to WhatsApp, three steps to the link', () =>
   assert.equal((road.match(/<li>/g) ?? []).length, 3);
 });
 
-test('firmen: Basis vs Eigenes Spiel table with price', () => {
-  const table = sectionOf(firmen(), 'price').match(/<table[\s\S]*?<\/table>/)?.[0] ?? '';
-  for (const part of [/Basis/, /Eigenes Spiel/, /990\s*€/, /5\.000\s*€/, /Logo/, /Vorschaubild/, /eigenen Produkte/, /eigenes Fahrzeug/, /Spielprinzip/]) assert.match(table, part);
-  assert.match(table, /<th scope="col"><span class="sr">Leistung<\/span><\/th>/);
+test('firmen: One More Bag at 990 € in the table, the brand-new game from 5,000 € apart from it', () => {
+  for (const [html, notOmb] of [[firmen(), /Das ist nicht One More Bag/], [firmenEn(), /This is not One More Bag/]]) {
+    const price = sectionOf(html, 'price');
+    const table = price.match(/<table[\s\S]*?<\/table>/)?.[0] ?? '';
+    for (const part of [/One More Bag/, /990/, /Logo|logo/, /Themen-Sets|themed sets/]) assert.match(table, part);
+    assert.doesNotMatch(table, /5[.,]000|Spielprinzip|gameplay|Fahrzeug|vehicle/, 'the new game is not a column of the One More Bag table');
+    const own = html.match(/<section class="own-game"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.match(own, /5[.,]000/);
+    assert.match(own, notOmb);
+  }
+  assert.doesNotMatch(firmen() + firmenEn() + read('partner/index.html') + read('en/partner/index.html'), /Basis-Version|Basic version|ganz eigenes Spiel|game of its own|game of your own/);
 });
 
 test('firmen: request form with name, company, email, website, optional message', () => {
@@ -325,12 +332,11 @@ test('index: links the company editions page with the same offer', () => {
   assert.match(read('index.html'), /WhatsApp-Chat mit euch\. 990 € zzgl\. USt\., einmalig/);
 });
 
-for (const [page, yes, no] of [['firmen/index.html', 'ja', 'nein'], ['en/firmen/index.html', 'yes', 'no']]) {
+for (const [page, yes] of [['firmen/index.html', 'ja'], ['en/firmen/index.html', 'yes']]) {
   test(`${page}: plan table marks have text for screen readers`, () => {
     const table = sectionOf(read(page), 'price').match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? '';
     for (const [cell] of table.matchAll(/<td>(?:✓|–)<\/td>/g)) assert.fail(`bare mark: ${cell}`);
     assert.match(table, new RegExp(`<span class="sr">${yes}</span>`));
-    assert.match(table, new RegExp(`<span class="sr">${no}</span>`));
   });
 }
 
@@ -493,8 +499,8 @@ test('en/firmen: English offer, same counter as the German page', () => {
   assert.equal(text(html.match(/<h1>[\s\S]*?<\/h1>/)[0]).trim(), 'Your customers play. Then they message you.');
   assert.equal(frei(html), frei(firmen()), 'counter differs from the German page');
   assert.match(html, /<strong id="frei">\d+<\/strong> pilot places left\. We choose the pilot companies\./);
-  assert.deepEqual(buttonsOf(html), ['Request your version']);
-  assert.match(html.match(/<header[\s\S]*?<\/header>/)[0], /<a class="button" href="#request-form">Request your version<\/a>/);
+  assert.deepEqual(buttonsOf(html), ['Send a request (no obligation)']);
+  assert.match(html.match(/<header[\s\S]*?<\/header>/)[0], /<a class="button" href="#request-form">Send a request \(no obligation\)<\/a>/);
   assert.match(html, /<section[^>]*id="request-form"/);
   const demo = [...html.matchAll(/<a\b[^>]*href="https:\/\/play\.blorbix\.games\/demo-makler-en\/"[^>]*>/g)].map((m) => m[0]);
   assert.ok(demo.length >= 2, 'demo link in hero and example');
@@ -644,7 +650,7 @@ test('partner language links both ways', () => {
 });
 
 for (const [page, h1, cta, demo, kennt] of [
-  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem eigenen Namen. Für jeden Auftrag über deinen Link bekommst du 300 €.', 'Partner werden', 'demo-makler', 'Wen kennst du?'],
+  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €.', 'Partner werden', 'demo-makler', 'Wen kennst du?'],
   ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link.', 'Become a partner', 'demo-makler-en', 'Who do you know?'],
 ]) {
   test(`${page}: headline, one button, demo as text link, form fields`, () => {

@@ -543,3 +543,4 @@ footer a {
 
 /* Language link (German ↔ English homepage), top right above the hero */
 .lang-link { position: absolute; top: 1rem; right: 1.25rem; z-index: 2; font-weight: 600; color: #f6f3ff; background: var(--bg); padding: .2rem .7rem; border-radius: 1rem; }
+.own-game p { max-width: 46rem; }
