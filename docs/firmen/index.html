@@ -141,14 +141,17 @@
       var msg = document.getElementById('request-msg');
       var btn = form.querySelector('button');
       // Partner code from the link (?ref=…): sent with the request only, never stored.
-      var ref = new URLSearchParams(location.search).get('ref');
+      var ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
+      if (!/^[a-z0-9-]{1,40}$/.test(ref)) ref = '';
+      // Switching language keeps the partner code.
+      if (ref) { var lang = document.querySelector('.lang-link'); if (lang) lang.href += '?ref=' + ref; }
       form.hidden = false;
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!form.reportValidity()) return;
         var attrs = { firma: clean(form.firma.value), website: clean(form.website.value) };
         if (form.nachricht.value.trim()) attrs.nachricht = clean(form.nachricht.value);
-        if (ref && /^[a-z0-9-]{1,40}$/.test(ref)) attrs.ref = ref;
+        if (ref) attrs.ref = ref;
         btn.disabled = true;
         msg.textContent = '';
         fetch('https://auth.solytics.de/t/blorbix-firmen/marketing/public/lead-capture', {
