@@ -200,17 +200,18 @@ test('README: no Roblox', () => {
 // Company editions page (/firmen/)
 const firmen = () => read('firmen/index.html');
 
-test('firmen: indexable, headline, free for the first 10, then 990 €, counter', () => {
+test('firmen: indexable, headline, free for the next N, then 990 €, counter', () => {
   const html = firmen();
   assert.doesNotMatch(html, /noindex/);
   assert.match(html, /<link rel="canonical" href="https:\/\/blorbix\.games\/firmen\/">/);
   assert.match(html, /<meta name="description" content="[^"]{50,}">/);
   assert.match(html, /<h1>[\s\S]*Eure Firma als Spiel[\s\S]*<\/h1>/);
-  assert.match(html, /ersten 10 Firmen/);
+  assert.match(html, /nächsten \d+ Firmen/);
+  assert.doesNotMatch(html, /ersten 10|von 10/);
   assert.match(html, /990\s*€ zzgl\. USt\./);
   assert.doesNotMatch(html, /50 Firmen|von 50|490/);
   for (const m of html.replace(/<[^>]+>/g, "").matchAll(/990\s*€.{0,12}/g)) assert.match(m[0], /zzgl\. USt\./, `price without VAT note: ${m[0]}`);
-  assert.match(html, /Noch <strong id="frei">\d+<\/strong> von 10 frei/);
+  assert.match(html, /Nur noch <strong id="frei">\d+<\/strong> kostenlose Plätze/);
 });
 
 test('firmen: three steps, demo edition, no unapproved club', () => {
@@ -274,7 +275,7 @@ test('firmen: script cleans free text so Launch Kit\'s link rule accepts it', ()
 
 test('index: links the company editions page with the same offer', () => {
   assert.match(read('index.html'), /href="\/firmen\/"/);
-  assert.match(read('index.html'), /ersten 10 Firmen kostenlos, danach 990\s*€/);
+  assert.match(read('index.html'), /nächsten \d+ Firmen kostenlos, danach 990\s*€/);
 });
 
 test('firmen: table marks have text for screen readers', () => {
@@ -420,11 +421,12 @@ test('en/firmen: English offer, same price and counter as the German page', () =
   const html = firmenEn();
   assert.doesNotMatch(html, /noindex/);
   assert.match(html, /<h1>[\s\S]*Your company as a game[\s\S]*<\/h1>/);
-  assert.match(html, /first 10 companies/);
+  assert.match(html, /next \d+ companies/);
+  assert.doesNotMatch(html, /first 10|of 10/);
   for (const m of html.replace(/<[^>]+>/g, '').matchAll(/€990.{0,10}/g)) assert.match(m[0], /excl\. VAT/, `price without VAT note: ${m[0]}`);
   const frei = (h) => h.match(/<strong id="frei">(\d+)<\/strong>/)?.[1];
   assert.equal(frei(html), frei(firmen()), 'counter differs from the German page');
-  assert.match(html, /<strong id="frei">\d+<\/strong> of 10 left/);
+  assert.match(html, /Only <strong id="frei">\d+<\/strong> free spots left/);
   assert.ok(html.includes(`href="${PLAY}/firmen-demo/"`));
   assert.match(html, /demo[^.]*German/i, 'say the demo game is German');
   const steps = html.match(/<ol class="steps">[\s\S]*?<\/ol>/)?.[0] ?? '';
@@ -542,4 +544,13 @@ for (const page of ['firmen/index.html', 'en/firmen/index.html']) {
 
 test('datenschutz: names the partner code, its purpose and how long it is kept', () => {
   assert.match(read('datenschutz.html'), /Partnercode[^<]*Provision[^<]*bis die Provision abgerechnet ist/);
+});
+
+test('free spots: every "next N companies" on hub and company pages matches the #frei counter', () => {
+  const frei = firmen().match(/<strong id="frei">(\d+)<\/strong>/)[1];
+  for (const page of ['index.html', 'en/index.html', 'firmen/index.html', 'en/firmen/index.html']) {
+    const ns = [...read(page).matchAll(/(?:nächsten|next) (\d+) (?:Firmen|companies)/g)].map((m) => m[1]);
+    assert.ok(ns.length, `${page}: no "next N companies"`);
+    for (const n of ns) assert.equal(n, frei, `${page} says ${n}, counter says ${frei}`);
+  }
 });
