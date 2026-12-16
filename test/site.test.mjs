@@ -493,3 +493,53 @@ test('English pages mark German link text with lang="de"', () => {
 test('datenschutz: names the English company form too', () => {
   assert.match(read('datenschutz.html'), /href="\/en\/firmen\/"/);
 });
+
+// Partner code (?ref=…): runs a company page's real inline script against a stub page and returns the sent body.
+import vm from 'node:vm';
+async function submitWith(page, search, langLink = { href: '/x/' }) {
+  const field = (value) => ({ value });
+  let onSubmit, sent;
+  const form = {
+    hidden: true, firma: field('Kistenwerk'), website: field('kistenwerk.example'), nachricht: field(''),
+    email: field('a@example.com'), name: field('Anna'), hp: field(''),
+    querySelector: () => ({ disabled: false }), reportValidity: () => true,
+    addEventListener: (_, fn) => { onSubmit = fn; },
+  };
+  const ctx = {
+    document: { getElementById: (id) => (id === 'request' ? form : { textContent: '' }), querySelector: () => langLink },
+    location: { search },
+    URLSearchParams,
+    AbortSignal: {},
+    fetch: (_, opts) => { sent = JSON.parse(opts.body); return new Promise(() => {}); },
+  };
+  vm.runInNewContext(scriptsOf(read(page))[0][2], ctx);
+  onSubmit({ preventDefault() {} });
+  return sent;
+}
+
+for (const page of ['firmen/index.html', 'en/firmen/index.html']) {
+  test(`${page}: a valid ?ref= partner code travels with the request`, async () => {
+    assert.equal((await submitWith(page, '?ref=max-1')).attributes.ref, 'max-1');
+  });
+
+  test(`${page}: capitals are folded, and switching language keeps the code`, async () => {
+    const lang = { href: '/x/' };
+    assert.equal((await submitWith(page, '?ref=Max-1', lang)).attributes.ref, 'max-1');
+    assert.equal(lang.href, '/x/?ref=max-1');
+    const plain = { href: '/x/' };
+    await submitWith(page, '?ref=bad%20code', plain);
+    assert.equal(plain.href, '/x/');
+  });
+
+  test(`${page}: an invalid or missing partner code is left out, the request still goes`, async () => {
+    for (const search of ['', '?ref=max%20%3Cx%3E', '?ref=' + 'a'.repeat(41), '?ref=']) {
+      const body = await submitWith(page, search);
+      assert.ok(body, `no request for ${search}`);
+      assert.deepEqual(Object.keys(body.attributes), ['firma', 'website'], search);
+    }
+  });
+}
+
+test('datenschutz: names the partner code, its purpose and how long it is kept', () => {
+  assert.match(read('datenschutz.html'), /Partnercode[^<]*Provision[^<]*bis die Provision abgerechnet ist/);
+});
