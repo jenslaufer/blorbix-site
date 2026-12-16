@@ -16,17 +16,31 @@
   </url>
   <url>
     <loc>https://blorbix.games/firmen/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://blorbix.games/firmen/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://blorbix.games/en/firmen/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blorbix.games/firmen/"/>
   </url>
   <url>
     <loc>https://blorbix.games/en/firmen/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://blorbix.games/firmen/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://blorbix.games/en/firmen/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blorbix.games/firmen/"/>
+  </url>
+  <url>
+    <loc>https://blorbix.games/partner/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://blorbix.games/partner/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blorbix.games/en/partner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blorbix.games/partner/"/>
+  </url>
+  <url>
+    <loc>https://blorbix.games/en/partner/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://blorbix.games/partner/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blorbix.games/en/partner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blorbix.games/partner/"/>
   </url>
   <url>
     <loc>https://play.blorbix.games/one-more-bag/</loc>
