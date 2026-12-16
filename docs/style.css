@@ -275,45 +275,17 @@ footer a {
 .b2b p { margin: 0 0 1.25rem; max-width: 38rem; }
 .b2b .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
 
-/* Company editions page (/firmen/) */
-.firmen .hero { min-height: 0; padding-bottom: 1rem; }
-.firmen .hero-text { max-width: 44rem; }
-.firmen .wordmark { font-size: clamp(2.6rem, 7.5vw, 5.5rem); line-height: 1; }
+/* Building blocks of the sales pages: back link, hero CTA, step cards, request form, FAQ */
 .back { margin: 0 0 1.5rem; }
 .back a { color: var(--aqua); font-weight: 600; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 1.75rem 0 0; }
 .cta .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
-.left { padding: 0.3rem 0.9rem; border: 2px solid var(--aqua); border-radius: 99px; font-family: Fredoka, Rubik, sans-serif; font-weight: 600; }
-.left strong { color: var(--yellow); }
 
 .steps { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); max-width: 70rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .steps li { counter-increment: step; padding: 1.1rem 1.2rem 1.2rem; border-radius: 1.1rem; background: var(--fg); box-shadow: 0.45rem 0.45rem 0 var(--bg); }
 .steps li::before { content: counter(step); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: 0.6rem; border-radius: 50%; background: var(--red); color: var(--fg); font-family: Fredoka, Rubik, sans-serif; font-weight: 700; font-size: 1.3rem; }
 .steps h3 { margin: 0; font-size: 1.3rem; }
 .steps p { margin: 0.4rem 0 0; }
-
-.demo { max-width: calc(70rem + 10vw); padding: 2.75rem 5vw; }
-.demo h2, .plans h2, .faq h2 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; color: var(--yellow); }
-.demo > p { margin: 0 0 1.25rem; max-width: 40rem; }
-.compare { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
-.compare figure { margin: 0; }
-.compare img { display: block; width: 100%; height: auto; border-radius: 1.1rem; opacity: 0.8; }
-.compare .edition img { opacity: 1; box-shadow: 0 0 0 4px #f07f00, 0.45rem 0.45rem 0 4px var(--yellow); }
-.compare figcaption { margin-top: 0.6rem; font-family: Fredoka, Rubik, sans-serif; font-weight: 600; color: var(--muted, #b8b2d9); }
-.compare .edition figcaption { color: #ffa94d; }
-.demo h3 { margin: 2rem 0 0.75rem; font-size: 1.3rem; }
-.custom { display: grid; gap: 0.6rem; margin: 0 0 1.75rem; padding: 0; list-style: none; max-width: 44rem; }
-.custom li { position: relative; padding-left: 1.6rem; }
-.custom li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; background: #f07f00; }
-.custom strong { color: #ffa94d; }
-.demo .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
-
-.plans { padding: 0 5vw 2.75rem; }
-.plans table { width: 100%; max-width: 50rem; border-collapse: collapse; margin-top: 1rem; }
-.plans th, .plans td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #3a3466; text-align: left; vertical-align: top; }
-.plans thead th { font-family: Fredoka, Rubik, sans-serif; font-size: 1.2rem; color: var(--aqua); }
-.plans tbody th { font-weight: 400; }
-.plans td { text-align: center; width: 9.5rem; }
 
 .news form.request { grid-template-columns: 1fr; }
 .request label { display: grid; gap: 0.3rem; font-weight: 600; }
@@ -333,14 +305,238 @@ footer a {
 .request .button { justify-self: start; }
 
 .faq { padding: 2.75rem 5vw; max-width: calc(44rem + 10vw); }
+.faq h2 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; color: var(--yellow); }
 .faq details { padding: 0.9rem 0; border-bottom: 1px solid #3a3466; }
 .faq summary { cursor: pointer; font-family: Fredoka, Rubik, sans-serif; font-weight: 600; font-size: 1.15rem; }
 .faq details p { margin: 0.5rem 0 0; }
 .faq a { color: var(--yellow); }
-@media (max-width: 40rem) {
-  .plans th, .plans td { padding: 0.5rem 0.4rem; }
-  .plans td { width: 5.5rem; }
+
+/* ==========================================================================
+   Sales pages: company page (/firmen/, /en/firmen/) and partner page
+   (/partner/, /en/partner/). Body class "hub sales".
+   Spacing on the 8px grid (0.5rem steps); forms on the 4px sub-grid.
+   ========================================================================== */
+
+.sales {
+  --muted: #b8b2d9;
+  --panel: #221d47;
+  --line: #3a3466;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);   /* lifts: buttons, links */
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);    /* colour changes */
 }
+
+/* Section rhythm: 64px on phones, up to 112px on wide screens */
+.sales main > section { padding: clamp(4rem, 8vw, 7rem) 5vw; }
+.sales main p { max-width: 40rem; }
+.sales h2 { margin: 0 0 1rem; text-wrap: balance; max-width: 24ch; font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.01em; color: var(--yellow); }
+.sales .shelf h2, .sales .news h2 { color: var(--bg); }
+.sales .shelf h2 { margin-bottom: 2rem; }
+
+/* Text link to the demo: never a button, one primary action per page */
+.play-link {
+  font-family: Fredoka, Rubik, sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--aqua);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  transition: color 150ms var(--ease-soft);
+}
+.play-link span { display: inline-block; transition: transform 150ms var(--ease-out); }
+.play-link:hover { color: var(--yellow); }
+.play-link:hover span { transform: translateX(0.25rem); }
+.play-link:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 0.25rem; }
+.play-link:active { color: var(--fg); }
+
+.sales .button { transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+.sales .button:hover { transform: translate(-0.125rem, -0.125rem); }
+.sales .button:active { transform: translate(0.125rem, 0.125rem); }
+
+/* Hero: text left, phone rising out of the bottom edge on the right */
+.sales .hero { display: grid; align-items: end; gap: 2rem 4rem; min-height: 0; padding: 4rem 5vw 0; }
+.sales .hero::after { display: none; }
+.sales .hero-text { max-width: 44rem; padding-bottom: 4rem; }
+.sales .hero h1 { gap: 0; font-weight: 700; font-size: clamp(2.5rem, 7vw, 5.25rem); line-height: 1.02; letter-spacing: -0.03em; color: var(--yellow); }
+.sales .hero h1 span { text-wrap: balance; }
+.sales .hero h1 span + span { color: var(--fg); }
+.sales .lead { margin-top: 1.5rem; max-width: 38rem; }
+.sales .note { margin: 1rem 0 0; color: var(--muted); }
+.sales .cta { margin-top: 2rem; gap: 1.5rem 2rem; }
+.back a:hover { color: var(--yellow); }
+
+@media (min-width: 56rem) {
+  .sales .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .phone.rise { width: min(19rem, 100%); }
+}
+
+/* Phone frame around a game screenshot */
+.phone { position: relative; justify-self: center; width: min(17rem, 70vw); margin: 0; }
+.phone .screen {
+  overflow: hidden;
+  border: 0.5rem solid #0b0920;
+  border-radius: 2.25rem;
+  background: #0b0920;
+  box-shadow: 0.5rem 0.5rem 0 var(--aqua);
+  transform: rotate(-2deg);
+}
+.phone img { display: block; width: 100%; height: auto; }
+
+/* In the hero only the top of the phone shows: the end card with the contact button */
+.phone.rise { margin-bottom: -1.5rem; }
+.phone.rise .screen { aspect-ratio: 10 / 14; border-bottom: 0; border-radius: 2.25rem 2.25rem 0 0; box-shadow: 0.5rem 0.5rem 0 var(--red); transform: rotate(2deg); }
+.phone.rise img { height: 100%; object-fit: cover; object-position: top; }
+.phone figcaption {
+  position: absolute;
+  top: -1rem;
+  left: -1.5rem;
+  z-index: 1;
+  max-width: 12rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--yellow);
+  color: var(--bg);
+  font-family: Fredoka, Rubik, sans-serif;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: 0.25rem 0.25rem 0 var(--bg);
+  transform: rotate(-4deg);
+}
+
+/* Partner hero: the commission as a coin */
+.coin {
+  display: grid;
+  place-content: center;
+  justify-self: end;
+  width: clamp(9rem, 22vw, 15rem);
+  aspect-ratio: 1;
+  margin: -2rem 0 2rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--bg);
+  text-align: center;
+  box-shadow: 0.5rem 0.5rem 0 var(--red);
+  transform: rotate(-8deg);
+}
+.coin b { font-family: Fredoka, Rubik, sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; }
+.coin span { margin-top: 0.25rem; font-weight: 600; font-size: clamp(0.75rem, 1.2vw, 0.9rem); letter-spacing: 0.1em; text-transform: uppercase; }
+.partner .hero h1 { font-size: clamp(2rem, 4.8vw, 3.75rem); line-height: 1.08; letter-spacing: -0.02em; }
+@media (max-width: 40rem) { .coin { width: 7.5rem; margin: -1rem 0 2rem; } }
+@media (min-width: 56rem) { .coin { align-self: center; margin: 0; } }
+
+/* Before/after: giveaways (muted, left) against your game (yellow, right) */
+.versus-card {
+  max-width: 60rem;
+  margin-top: 2rem;
+  overflow: hidden;
+  border-radius: 1.125rem;
+  box-shadow: 0.5rem 0.5rem 0 var(--red);
+  transform: rotate(-0.6deg);
+}
+.versus table { width: 100%; border-collapse: collapse; table-layout: fixed; hyphens: auto; }
+.versus th, .versus td { width: 50%; padding: 1rem 1.5rem; text-align: left; vertical-align: top; }
+.versus thead th { padding-top: 1.5rem; font-family: Fredoka, Rubik, sans-serif; font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.2; }
+.versus tbody tr:last-child td { padding-bottom: 1.5rem; }
+.versus :is(th, td):first-child { background: var(--panel); color: var(--muted); }
+.versus :is(th, td):last-child { background: var(--yellow); color: var(--bg); font-weight: 500; }
+.versus tbody td:first-child { border-top: 1px solid var(--line); }
+.versus tbody td:last-child { border-top: 1px solid rgb(21 18 46 / 0.15); }
+@media (max-width: 40rem) {
+  .versus th, .versus td { padding: 0.75rem 0.75rem; font-size: 0.95rem; line-height: 1.45; }
+}
+
+/* Three steps on the aqua shelf: a little more air on sales pages */
+.sales .steps { gap: 1.5rem; }
+.sales .steps li { padding: 1.5rem; }
+.sales .steps li:nth-child(1) { transform: rotate(-1deg); }
+.sales .steps li:nth-child(3) { transform: rotate(0.8deg); }
+.sales .steps p { max-width: none; }
+
+/* Example: phone left, text right (mirrors the hero) */
+.example { display: grid; gap: 3rem 4rem; align-items: center; max-width: calc(72rem + 10vw); }
+.example .phone { width: min(15rem, 64vw); }
+.example .phone .screen { transform: rotate(-3deg); }
+.example-text p + p { margin-top: 1rem; }
+.example-text p { margin: 0; }
+.example-text .play-link { display: inline-block; margin-top: 0.5rem; }
+@media (min-width: 56rem) {
+  .example { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+  .example .phone { order: -1; }
+}
+
+/* Heading left, content right: "Eure Version", "Was du bekommst" */
+.split { display: grid; gap: 2rem 4rem; max-width: calc(72rem + 10vw); }
+@media (min-width: 56rem) {
+  .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .split h2 { position: sticky; top: 2rem; align-self: start; }
+}
+.features { display: grid; gap: 1.5rem 3rem; margin: 0; padding: 0; list-style: none; }
+.features li { position: relative; padding-left: 2rem; }
+.features li::before { content: ""; position: absolute; left: 0.125rem; top: 0.45em; width: 0.75rem; height: 0.75rem; background: var(--yellow); transform: rotate(45deg); }
+.features strong { color: var(--yellow); }
+@media (min-width: 40rem) { .features:not(.one) { grid-template-columns: 1fr 1fr; } }
+.features.one { gap: 2rem; font-size: 1.1rem; }
+.bridge { margin: 3rem 0 0; font-family: Fredoka, Rubik, sans-serif; font-weight: 600; font-size: 1.25rem; color: var(--aqua); }
+
+/* Road to the link: three numbered stops on one line */
+.timeline { background: var(--panel); }
+.road { display: grid; gap: 2rem; max-width: 72rem; margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: road; }
+.road li { counter-increment: road; position: relative; padding-top: 2rem; border-top: 4px solid var(--aqua); }
+.road li::before { content: counter(road); position: absolute; top: -1.375rem; left: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--aqua); color: var(--bg); font-family: Fredoka, Rubik, sans-serif; font-weight: 700; font-size: 1.35rem; }
+.road strong { display: block; margin-bottom: 0.25rem; font-family: Fredoka, Rubik, sans-serif; font-size: 1.25rem; color: var(--fg); }
+@media (min-width: 48rem) { .road { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; } }
+
+/* Price: honest note and counter left, plan table right */
+.price-grid { display: grid; gap: 3rem 4rem; align-items: start; max-width: calc(72rem + 10vw); margin-top: 2rem; }
+@media (min-width: 60rem) { .price-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.honest { padding: 1.5rem; border-radius: 1.125rem; background: var(--fg); color: var(--bg); box-shadow: 0.5rem 0.5rem 0 var(--red); transform: rotate(-1deg); }
+.honest p { margin: 0; }
+.honest p + p { margin-top: 1rem; }
+.pilot { display: inline-block; padding: 0.5rem 1rem; border-radius: 1rem; background: var(--bg); color: var(--fg); font-family: Fredoka, Rubik, sans-serif; font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
+.pilot strong { color: var(--yellow); font-size: 1.35rem; }
+.others { margin: 2rem 0 0; }
+.price table { width: 100%; border-collapse: collapse; hyphens: auto; overflow-wrap: break-word; }
+.price th, .price td { padding: 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.price thead th { font-family: Fredoka, Rubik, sans-serif; font-size: 1.2rem; color: var(--aqua); hyphens: none; }
+.price tbody th { font-weight: 400; }
+.price td { width: 9.5rem; text-align: center; }
+.price tbody tr:first-child td { font-size: 0.95rem; line-height: 1.4; }
+.price tbody tr:first-child strong { display: block; font-family: Fredoka, Rubik, sans-serif; font-size: 1.2rem; color: var(--yellow); }
+@media (max-width: 40rem) {
+  .price th, .price td { padding: 0.5rem 0.25rem; font-size: 0.95rem; }
+  .price td { width: 5.5rem; }
+  .price thead th { font-size: 1rem; }
+  .price tbody tr:first-child td { font-size: 0.85rem; }
+}
+
+/* Open point for Jens: visible until he fills it in */
+.todo { display: inline-block; padding: 0 0.5rem; border: 2px dashed var(--yellow); border-radius: 0.5rem; color: var(--yellow); font-weight: 600; }
+
+/* FAQ on sales pages: plus sign instead of the browser triangle */
+.sales .faq { max-width: calc(48rem + 10vw); }
+.sales .faq h2 { margin-bottom: 1.5rem; }
+.sales .faq details { padding: 1rem 0; }
+.sales .faq summary { position: relative; padding-right: 2.5rem; list-style: none; transition: color 150ms var(--ease-soft); }
+.sales .faq summary::-webkit-details-marker { display: none; }
+.sales .faq summary::after { content: "+"; position: absolute; right: 0.5rem; top: -0.1em; font-size: 1.6rem; line-height: 1; color: var(--aqua); transition: transform 200ms var(--ease-out); }
+.sales .faq details[open] summary::after { transform: rotate(45deg); }
+.sales .faq summary:hover { color: var(--yellow); }
+.sales .faq summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; border-radius: 0.25rem; }
+
+/* Form on red: intro left, fields right; label → input 8px, field → field 20px */
+.sales .news { display: grid; gap: 2rem 4rem; }
+.sales .news p { max-width: 36rem; }
+.sales .news-head p { margin-top: 0.5rem; }
+@media (min-width: 56rem) { .sales .news { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.sales .news form.request { margin-top: 0; max-width: 40rem; gap: 1.25rem 1rem; }
+.sales .request label { gap: 0.5rem; }
+@media (min-width: 40rem) {
+  .sales .news form.request { grid-template-columns: 1fr 1fr; }
+  .sales .request .wide, .sales .request .button { grid-column: 1 / -1; }
+}
+.sales .request .button { margin-top: 0.5rem; }
+.sales .news .button:hover { box-shadow: 0.4rem 0.4rem 0 var(--yellow); }
+
 .text .button { border: 0; cursor: pointer; background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
 .text .button[hidden] { display: none; }
 .text .button:disabled { opacity: 0.6; cursor: wait; }
