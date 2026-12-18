@@ -650,8 +650,8 @@ test('partner language links both ways', () => {
 });
 
 for (const [page, h1, cta, demo, kennt] of [
-  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €.', 'Partner werden', 'demo-makler', 'Wen kennst du?'],
-  ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link.', 'Become a partner', 'demo-makler-en', 'Who do you know?'],
+  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €, 12 Monate lang.', 'Partner werden', 'demo-makler', 'Wen kennst du?'],
+  ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link, for 12 months.', 'Become a partner', 'demo-makler-en', 'Who do you know?'],
 ]) {
   test(`${page}: headline, one button, demo as text link, form fields`, () => {
     const html = read(page);
