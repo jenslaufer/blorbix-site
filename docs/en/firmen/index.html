@@ -202,17 +202,25 @@
       var form = document.getElementById('request');
       var msg = document.getElementById('request-msg');
       var btn = form.querySelector('button');
-      // Partner code from the link (?ref=…): sent with the request only, never stored.
-      var ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
+      // ?via= is the partner (format of the partner service), ?ref= the content source.
+      // Both travel with the request as separate attributes; only `partner` earns commission.
+      var params = new URLSearchParams(location.search);
+      var via = (params.get('via') || '').toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{2,31}$/.test(via)) via = '';
+      var ref = (params.get('ref') || '').toLowerCase();
       if (!/^[a-z0-9-]{1,40}$/.test(ref)) ref = '';
-      // Switching language keeps the partner code.
-      if (ref) { var lang = document.querySelector('.lang-link'); if (lang) lang.href += '?ref=' + ref; }
+      // Switching language keeps both.
+      var keep = new URLSearchParams();
+      if (via) keep.set('via', via);
+      if (ref) keep.set('ref', ref);
+      if (keep.toString()) { var lang = document.querySelector('.lang-link'); if (lang) lang.href += '?' + keep; }
       form.hidden = false;
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!form.reportValidity()) return;
         var attrs = { firma: clean(form.firma.value), website: clean(form.website.value) };
         if (form.nachricht.value.trim()) attrs.nachricht = clean(form.nachricht.value);
+        if (via) attrs.partner = via;
         if (ref) attrs.ref = ref;
         btn.disabled = true;
         msg.textContent = '';
