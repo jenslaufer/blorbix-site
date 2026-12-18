@@ -629,7 +629,7 @@ test('pilot places: both company pages show the same counter; the hubs promise n
   for (const page of ['index.html', 'en/index.html']) assert.doesNotMatch(read(page), /kostenlos|free for the next/i);
 });
 
-// Partner pages (/partner/, /en/partner/): recommend the game, 300 € per paid order.
+// Partner pages (/partner/, /en/partner/): 300 € per One More Bag order, 1,500 € per new game.
 const PARTNER = { de: 'https://blorbix.games/partner/', en: 'https://blorbix.games/en/partner/' };
 
 for (const [page, self] of [['partner/index.html', PARTNER.de], ['en/partner/index.html', PARTNER.en]]) {
@@ -662,8 +662,8 @@ test('partner language links both ways', () => {
 const PARTNER_AREA = 'https://partner.blorbix.games/p/one-more-bag-firmen';
 
 for (const [page, h1, cta, demo] of [
-  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €, 12 Monate lang.', 'Partner werden', 'demo-makler'],
-  ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link, for 12 months.', 'Become a partner', 'demo-makler-en'],
+  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €, für ein ganz neues Spiel 1.500 €.', 'Partner werden', 'demo-makler'],
+  ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link, €1,500 for a brand-new game.', 'Become a partner', 'demo-makler-en'],
 ]) {
   test(`${page}: headline, one button to the partner area, demo as text link, no form`, () => {
     const html = read(page);
@@ -684,3 +684,13 @@ for (const [page, h1, cta, demo] of [
     assert.doesNotMatch(html, /<span class="todo">/, 'partner pages have no open points left');
   });
 }
+
+test('partner pages: two commission tiers, the 12 months never read as a monthly payment', () => {
+  for (const [page, tier, again] of [['partner/index.html', /1\.500 € für ein ganz neues Spiel/, /innerhalb von 12 Monaten[^<]*noch einmal[^<]*wieder eine Provision/],
+    ['en/partner/index.html', /€1,500 for a brand-new game/, /orders again within 12 months[^<]*commission again/]]) {
+    const html = read(page);
+    assert.match(html, tier, page);
+    assert.match(html, again, page);
+    assert.doesNotMatch(html, /12 Monate lang|for 12 months/, page);
+  }
+});
