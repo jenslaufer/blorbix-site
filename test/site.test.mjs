@@ -645,6 +645,14 @@ for (const [page, self] of [['partner/index.html', PARTNER.de], ['en/partner/ind
   });
 }
 
+test('partner pages are linked from the hubs and the company pages', () => {
+  for (const [page, href] of [['index.html', '/partner/'], ['firmen/index.html', '/partner/'], ['en/index.html', '/en/partner/'], ['en/firmen/index.html', '/en/partner/']]) {
+    assert.ok(read(page).match(/<footer>[\s\S]*?<\/footer>/)[0].includes(`href="${href}"`), `footer of ${page}`);
+  }
+  assert.match(sectionOf(read('index.html'), 'b2b'), /href="\/partner\/"/);
+  assert.match(sectionOf(read('en/index.html'), 'b2b'), /href="\/en\/partner\/"/);
+});
+
 test('partner language links both ways', () => {
   assert.match(read('partner/index.html'), /<a [^>]*href="\/en\/partner\/"[^>]*hreflang="en"[^>]*>English<\/a>/);
   assert.match(read('en/partner/index.html'), /<a [^>]*href="\/partner\/"[^>]*hreflang="de"[^>]*>Deutsch<\/a>/);
