@@ -274,6 +274,7 @@ footer a {
 .b2b h2 { margin: 0 0 0.4rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; color: var(--yellow); }
 .b2b p { margin: 0 0 1.25rem; max-width: 38rem; }
 .b2b .button { background: var(--yellow); color: var(--bg); box-shadow: 0.3rem 0.3rem 0 var(--red); }
+.b2b .fine { margin: 1.25rem 0 0; font-size: 0.9rem; }
 
 /* Building blocks of the sales pages: back link, hero CTA, step cards, request form, FAQ */
 .back { margin: 0 0 1.5rem; }

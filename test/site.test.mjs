@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const root = new URL('../docs/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
-const pages = ['index.html', 'en/index.html', 'en/firmen/index.html', 'en/firmen/confirmed/index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'partner/index.html', 'en/partner/index.html', 'partner/bestaetigt/index.html', 'en/partner/confirmed/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
+const pages = ['index.html', 'en/index.html', 'en/firmen/index.html', 'en/firmen/confirmed/index.html', 'firmen/index.html', 'firmen/bestaetigt/index.html', 'partner/index.html', 'en/partner/index.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
 
 test('CNAME points to blorbix.games', () => {
   assert.equal(read('CNAME').trim(), 'blorbix.games');
@@ -52,16 +52,11 @@ const FORMS = {
   'firmen/bestaetigt/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
   'en/firmen/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'firmen-edition-en'],
   'en/firmen/confirmed/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
-  // Partner sign-ups share the company tenant: the partner code ties both together.
-  'partner/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'partner'],
-  'en/partner/index.html': [`${LK}/blorbix-firmen/marketing/public/lead-capture`, 'partner-en'],
-  'partner/bestaetigt/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
-  'en/partner/confirmed/index.html': [`${LK}/blorbix-firmen/marketing/public/confirm`, null],
 };
 
 test('scripts: one inline script per form page, none elsewhere, none with src', () => {
   for (const page of Object.keys(FORMS)) assert.equal(scriptsOf(read(page)).length, 1, page);
-  for (const page of ['impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html']) assert.equal(scriptsOf(read(page)).length, 0, page);
+  for (const page of ['impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html', 'partner/index.html', 'en/partner/index.html']) assert.equal(scriptsOf(read(page)).length, 0, page);
   for (const page of pages) {
     assert.doesNotMatch(read(page), /<script[^>]*\bsrc\s*=/i, `script src in ${page}`);
     assert.doesNotMatch(read(page), /<script[^>]*\btype\s*=\s*["']module/i);
@@ -623,6 +618,12 @@ test('datenschutz: names the partner code, its purpose and how long it is kept',
   assert.match(read('datenschutz.html'), /Partnercode[^<]*Provision[^<]*bis die Provision abgerechnet ist/);
 });
 
+test('datenschutz: the partner program names host, data, legal basis and deletion', () => {
+  const sec = read('datenschutz.html').match(/<h2>Partnerprogramm<\/h2>[\s\S]*?(?=<h2>)/)?.[0] ?? '';
+  for (const part of [/partner\.blorbix\.games/, /DigitalOcean/, /Frankfurt/, /Amazon Simple Email Service/, /IBAN/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /lit\. c DSGVO/, /acht Jahre/, /keine Cookies/]) assert.match(sec, part);
+  assert.doesNotMatch(read('datenschutz.html'), /Anmeldung als Partner|wen du kennst/);
+});
+
 test('pilot places: both company pages show the same counter; the hubs promise no free places', () => {
   assert.equal(frei(firmenEn()), frei(firmen()));
   for (const page of ['index.html', 'en/index.html']) assert.doesNotMatch(read(page), /kostenlos|free for the next/i);
@@ -644,67 +645,42 @@ for (const [page, self] of [['partner/index.html', PARTNER.de], ['en/partner/ind
   });
 }
 
+test('partner pages are linked from the hubs and the company pages', () => {
+  for (const [page, href] of [['index.html', '/partner/'], ['firmen/index.html', '/partner/'], ['en/index.html', '/en/partner/'], ['en/firmen/index.html', '/en/partner/']]) {
+    assert.ok(read(page).match(/<footer>[\s\S]*?<\/footer>/)[0].includes(`href="${href}"`), `footer of ${page}`);
+  }
+  assert.match(sectionOf(read('index.html'), 'b2b'), /href="\/partner\/"/);
+  assert.match(sectionOf(read('en/index.html'), 'b2b'), /href="\/en\/partner\/"/);
+});
+
 test('partner language links both ways', () => {
   assert.match(read('partner/index.html'), /<a [^>]*href="\/en\/partner\/"[^>]*hreflang="en"[^>]*>English<\/a>/);
   assert.match(read('en/partner/index.html'), /<a [^>]*href="\/partner\/"[^>]*hreflang="de"[^>]*>Deutsch<\/a>/);
 });
 
-for (const [page, h1, cta, demo, kennt] of [
-  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €, 12 Monate lang.', 'Partner werden', 'demo-makler', 'Wen kennst du?'],
-  ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link, for 12 months.', 'Become a partner', 'demo-makler-en', 'Who do you know?'],
+// Partners sign up in the affiliate service's partner area, not on this site.
+const PARTNER_AREA = 'https://partner.blorbix.games/p/one-more-bag-firmen';
+
+for (const [page, h1, cta, demo] of [
+  ['partner/index.html', 'Empfiehl Firmen ein Handyspiel mit ihrem Namen auf dem Bus. Für jeden Auftrag über deinen Link bekommst du 300 €, 12 Monate lang.', 'Partner werden', 'demo-makler'],
+  ['en/partner/index.html', 'Show companies you know a phone game with their name on it. Earn €300 for every order through your link, for 12 months.', 'Become a partner', 'demo-makler-en'],
 ]) {
-  test(`${page}: headline, one button, demo as text link, form fields`, () => {
+  test(`${page}: headline, one button to the partner area, demo as text link, no form`, () => {
     const html = read(page);
     assert.equal(text(html.match(/<h1>[\s\S]*?<\/h1>/)[0]).trim(), h1);
-    assert.deepEqual(buttonsOf(html), [cta]);
-    assert.match(html.match(/<header[\s\S]*?<\/header>/)[0], new RegExp(`<a class="button" href="#partner-form">${cta}</a>`));
-    assert.match(html, /<section[^>]*id="partner-form"/);
+    assert.deepEqual(buttonsOf(html), []);
+    assert.equal((html.match(/class="button"/g) ?? []).length, 1, 'one button');
+    assert.match(html.match(/<header[\s\S]*?<\/header>/)[0], new RegExp(`<a class="button" href="${PARTNER_AREA}"[^>]*>${cta}</a>`), 'header button');
+    assert.ok(sectionOf(html, 'news').includes(`href="${PARTNER_AREA}"`), 'partner area link in the last section');
+    assert.doesNotMatch(html, /<form|lead-capture/);
     const links = [...html.matchAll(new RegExp(`<a\\b[^>]*href="https://play\\.blorbix\\.games/${demo}/"[^>]*>`, 'g'))].map((m) => m[0]);
     assert.ok(links.length >= 1, 'demo link');
     for (const a of links) assert.doesNotMatch(a, /class="button"/);
     const steps = html.match(/<ol class="steps">[\s\S]*?<\/ol>/)?.[0] ?? '';
     assert.equal((steps.match(/<li>/g) ?? []).length, 3);
     assert.equal((sectionOf(html, 'faq').match(/<details>/g) ?? []).length, 4);
-    const form = html.match(/<form[\s\S]*?<\/form>/)?.[0] ?? '';
-    const field = (name) => form.match(new RegExp(`<(?:input|textarea)[^>]*name="${name}"[^>]*>`))?.[0] ?? '';
-    assert.match(field('name'), /required/);
-    assert.match(field('email'), /type="email"[^>]*required|required[^>]*type="email"/);
-    assert.ok(field('netzwerk'), 'who-do-you-know field');
-    assert.doesNotMatch(field('netzwerk'), /required/);
-    assert.ok(form.includes(kennt), kennt);
-    for (const a of ['aria-hidden="true"', 'tabindex="-1"', 'autocomplete="off"']) assert.ok(field('hp').includes(a), `honeypot misses ${a}`);
-    assert.match(html, /<noscript>[\s\S]*JavaScript[\s\S]*<\/noscript>/);
-    assert.match(html, /aria-live="polite"/);
-    assert.match(html, /(Bestätigungslink|confirmation link)[\s\S]*href="\/datenschutz\.html"/);
+    assert.match(html, /href="\/datenschutz\.html"/);
     assert.match(html, /href="\/impressum\.html"/);
     assert.doesNotMatch(html, /<span class="todo">/, 'partner pages have no open points left');
   });
 }
-
-test('partner pages: clean() is the same as on the company page', () => {
-  const cleanOf = (h) => scriptsOf(h)[0][2].match(/function clean\([\s\S]*?\n {4}\}/)?.[0];
-  for (const page of ['partner/index.html', 'en/partner/index.html']) assert.equal(cleanOf(read(page)), cleanOf(firmen()), page);
-});
-
-for (const [page, segment] of [['partner/index.html', 'partner'], ['en/partner/index.html', 'partner-en']]) {
-  test(`${page}: sign-up posts name, email, segment ${segment} and the cleaned network line`, async () => {
-    const base = { email: { value: ' a@example.com ' }, name: { value: 'Anna' }, hp: { value: '' } };
-    const body = await submitWith(page, '', undefined, { ...base, netzwerk: { value: 'Makler auf www.example.de' } });
-    assert.equal(body.segment, segment);
-    assert.equal(body.email, 'a@example.com');
-    assert.equal(body.name, 'Anna');
-    assert.deepEqual(body.attributes, { netzwerk: 'Makler auf www[.]example[.]de' });
-    const plain = await submitWith(page, '', undefined, { ...base, netzwerk: { value: '  ' } });
-    assert.deepEqual(plain.attributes, {});
-  });
-}
-
-test('partner confirm pages: noindex, du/English wording, back to the partner form', () => {
-  const de = read('partner/bestaetigt/index.html'), en = read('en/partner/confirmed/index.html');
-  for (const html of [de, en]) assert.match(html, /<meta name="robots" content="noindex">/);
-  assert.match(de, /deine Anmeldung ist bestätigt/);
-  assert.match(de, /href="\/partner\/#partner-form"/);
-  assert.doesNotMatch(de, /\b(ihr|euch|eure)\b/i);
-  assert.match(en, /your sign-up is confirmed/);
-  assert.match(en, /href="\/en\/partner\/#partner-form"/);
-});
