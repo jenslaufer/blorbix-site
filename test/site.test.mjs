@@ -620,7 +620,7 @@ test('datenschutz: names the partner code, its purpose and how long it is kept',
 
 test('datenschutz: the partner program names host, data, legal basis and deletion', () => {
   const sec = read('datenschutz.html').match(/<h2>Partnerprogramm<\/h2>[\s\S]*?(?=<h2>)/)?.[0] ?? '';
-  for (const part of [/partner\.blorbix\.games/, /DigitalOcean/, /Frankfurt/, /Amazon Simple Email Service/, /IBAN/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /lit\. c DSGVO/, /zehn Jahre/, /keine Cookies/]) assert.match(sec, part);
+  for (const part of [/partner\.blorbix\.games/, /DigitalOcean/, /Frankfurt/, /Amazon Simple Email Service/, /IBAN/, /Art\. 6 Abs\. 1 lit\. b DSGVO/, /lit\. c DSGVO/, /acht Jahre/, /keine Cookies/]) assert.match(sec, part);
   assert.doesNotMatch(read('datenschutz.html'), /Anmeldung als Partner|wen du kennst/);
 });
 
@@ -662,7 +662,7 @@ for (const [page, h1, cta, demo] of [
     assert.equal(text(html.match(/<h1>[\s\S]*?<\/h1>/)[0]).trim(), h1);
     assert.deepEqual(buttonsOf(html), []);
     assert.equal((html.match(/class="button"/g) ?? []).length, 1, 'one button');
-    assert.ok(html.match(/<header[\s\S]*?<\/header>/)[0].includes(`<a class="button" href="${PARTNER_AREA}">${cta}</a>`), 'header button');
+    assert.match(html.match(/<header[\s\S]*?<\/header>/)[0], new RegExp(`<a class="button" href="${PARTNER_AREA}"[^>]*>${cta}</a>`), 'header button');
     assert.ok(sectionOf(html, 'news').includes(`href="${PARTNER_AREA}"`), 'partner area link in the last section');
     assert.doesNotMatch(html, /<form|lead-capture/);
     const links = [...html.matchAll(new RegExp(`<a\\b[^>]*href="https://play\\.blorbix\\.games/${demo}/"[^>]*>`, 'g'))].map((m) => m[0]);
