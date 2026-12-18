@@ -568,7 +568,7 @@ test('datenschutz: names the English company form too', () => {
   assert.match(read('datenschutz.html'), /href="\/en\/firmen\/"/);
 });
 
-// Partner code (?ref=…): runs a company page's real inline script against a stub page and returns the sent body.
+// Partner (?via=…) and content source (?ref=…): runs a company page's real inline script against a stub page and returns the sent body.
 import vm from 'node:vm';
 async function submitWith(page, search, langLink = { href: '/x/' }, fields) {
   const field = (value) => ({ value });
@@ -592,20 +592,32 @@ async function submitWith(page, search, langLink = { href: '/x/' }, fields) {
 }
 
 for (const page of ['firmen/index.html', 'en/firmen/index.html']) {
-  test(`${page}: a valid ?ref= partner code travels with the request`, async () => {
-    assert.equal((await submitWith(page, '?ref=max-1')).attributes.ref, 'max-1');
+  test(`${page}: ?via= is the partner, ?ref= the content source, each its own attribute`, async () => {
+    const a = (await submitWith(page, '?via=max-1&ref=blog-12')).attributes;
+    assert.equal(a.partner, 'max-1');
+    assert.equal(a.ref, 'blog-12');
+    assert.deepEqual(Object.keys((await submitWith(page, '?ref=max-1')).attributes), ['firma', 'website', 'ref']);
   });
 
-  test(`${page}: capitals are folded, and switching language keeps the code`, async () => {
+  test(`${page}: capitals are folded, and switching language keeps both parameters`, async () => {
     const lang = { href: '/x/' };
-    assert.equal((await submitWith(page, '?ref=Max-1', lang)).attributes.ref, 'max-1');
-    assert.equal(lang.href, '/x/?ref=max-1');
+    assert.equal((await submitWith(page, '?via=Max-1&ref=Blog', lang)).attributes.partner, 'max-1');
+    assert.equal(lang.href, '/x/?via=max-1&ref=blog');
     const plain = { href: '/x/' };
-    await submitWith(page, '?ref=bad%20code', plain);
+    await submitWith(page, '?via=bad%20code&ref=bad%20code', plain);
     assert.equal(plain.href, '/x/');
   });
 
-  test(`${page}: an invalid or missing partner code is left out, the request still goes`, async () => {
+  test(`${page}: a partner must match the partner service format`, async () => {
+    for (const via of ['ab', '-max', 'a'.repeat(33), 'max%20%3Cx%3E', '']) {
+      const body = await submitWith(page, '?via=' + via);
+      assert.ok(body, `no request for ${via}`);
+      assert.deepEqual(Object.keys(body.attributes), ['firma', 'website'], via);
+    }
+    assert.equal((await submitWith(page, '?via=' + 'a'.repeat(32))).attributes.partner, 'a'.repeat(32));
+  });
+
+  test(`${page}: an invalid or missing content source is left out, the request still goes`, async () => {
     for (const search of ['', '?ref=max%20%3Cx%3E', '?ref=' + 'a'.repeat(41), '?ref=']) {
       const body = await submitWith(page, search);
       assert.ok(body, `no request for ${search}`);
@@ -614,8 +626,9 @@ for (const page of ['firmen/index.html', 'en/firmen/index.html']) {
   });
 }
 
-test('datenschutz: names the partner code, its purpose and how long it is kept', () => {
+test('datenschutz: names the partner code, its purpose and how long it is kept, and the content source', () => {
   assert.match(read('datenschutz.html'), /Partnercode[^<]*Provision[^<]*bis die Provision abgerechnet ist/);
+  assert.match(read('datenschutz.html'), /Quelle[^<]*Link/);
 });
 
 test('datenschutz: the partner program names host, data, legal basis and deletion', () => {
