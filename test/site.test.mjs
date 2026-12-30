@@ -140,9 +140,9 @@ test('index: links Snooze and One More Bag', () => {
   assert.ok(html.includes(`href="${PLAY}/one-more-bag/"`), 'index misses link to /one-more-bag/');
 });
 
-test('index: game cards show age label; both released games "Gratis spielen"', () => {
+test('index: game cards show age label; every released game "Gratis spielen"', () => {
   const cards = read('index.html').match(/<article class="card[^>]*>[\s\S]*?<\/article>/g) ?? [];
-  assert.ok(cards.length >= 3, 'two games and one placeholder card expected');
+  assert.ok(cards.length >= 4, 'three playable cards and one placeholder card expected');
   for (const card of cards) {
     if (/card-soon/.test(card)) continue; // placeholder: no game yet
     assert.match(card, /Ab 0 Jahren/);
@@ -150,7 +150,16 @@ test('index: game cards show age label; both released games "Gratis spielen"', (
   const bag = cards.find((c) => /card-bag/.test(c)) ?? '';
   assert.match(bag, /<a class="stretch" href="https:\/\/play\.blorbix\.games\/one-more-bag\/">One More Bag – Weihnachtsedition<\/a>/);
   assert.match(bag, /src="\/img\/one-more-bag-christmas\.webp"/, 'Christmas card shows the Christmas bus');
-  assert.equal(cards.filter((c) => /Gratis spielen/.test(c)).length, 2);
+  assert.equal(cards.filter((c) => /Gratis spielen/.test(c)).length, 3);
+});
+
+test('index: Desert Road card in both languages, with its own picture, and in the sitemap', () => {
+  for (const [page, title] of [['index.html', 'Wüstenstraße'], ['en/index.html', 'Desert Road']]) {
+    const card = read(page).match(/<article class="card card-desert[\s\S]*?<\/article>/)?.[0] ?? '';
+    assert.ok(card.includes(`<a class="stretch" href="${PLAY}/one-more-bag-desert/">One More Bag – ${title}</a>`), page);
+    assert.match(card, /src="\/img\/one-more-bag-desert\.webp"/, page);
+  }
+  assert.ok(read('sitemap.xml').includes(`<loc>${PLAY}/one-more-bag-desert/</loc>`));
 });
 
 test('index: placeholder card for game 3 has no image', () => {
@@ -462,7 +471,7 @@ test('en: English sign-up form, games, German age label, legal pages marked Germ
   assert.match(html, /<noscript>[\s\S]*JavaScript[\s\S]*<\/noscript>/);
   assert.ok(html.includes(`href="${PLAY}/one-more-bag/"`) && html.includes(`href="${PLAY}/snooze/"`));
   const cards = html.match(/<article class="card[^>]*>[\s\S]*?<\/article>/g) ?? [];
-  assert.equal(cards.length, 3);
+  assert.equal(cards.length, 4);
   for (const c of cards) if (!/card-soon/.test(c)) assert.match(c, /Ab 0 Jahren/);
   assert.match(html, /href="\/en\/firmen\/"/);
   for (const f of ['impressum', 'datenschutz', 'agb', 'widerruf']) assert.match(html, new RegExp(`href="/${f}\\.html"[^>]*hreflang="de"`));
