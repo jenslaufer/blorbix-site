@@ -162,9 +162,9 @@ test('index: Desert Road card in both languages, with its own picture, and in th
   assert.ok(read('sitemap.xml').includes(`<loc>${PLAY}/one-more-bag-desert/</loc>`));
 });
 
-test('index: placeholder card for game 3 has no image', () => {
+test('index: placeholder card for the next game has no image', () => {
   const card = read('index.html').match(/<article class="card card-soon[\s\S]*?<\/article>/)?.[0] ?? '';
-  assert.match(card, /Spiel Nr\. 3 in Arbeit/);
+  assert.match(card, /Nächstes Spiel in Arbeit/);
   assert.doesNotMatch(card, /<img/);
 });
 
