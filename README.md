@@ -6,7 +6,7 @@ Hub site for **Blorbix Games**, a small game-dev team building web games. It lin
 
 | Path | Purpose |
 |------|---------|
-| `docs/index.html` | Hub: Sprout, game shelf (One More Bag Christmas edition, linked to the game; Snooze; placeholder), newsletter sign-up form (segment `blorbix-news-de`), teaser for `/firmen/` |
+| `docs/index.html` | Hub: Sprout, game shelf (One More Bag Christmas edition, linked to the game; One More Bag Desert Road; Snooze; placeholder), newsletter sign-up form (segment `blorbix-news-de`), teaser for `/firmen/` |
 | `docs/en/index.html` | English copy of the hub (segment `blorbix-news`). Both hubs link each other via hreflang and a language link; company and legal pages stay German, linked as such. Edit both hubs together |
 | `docs/firmen/index.html` | Company page "Erst spielen eure Kunden. Dann schreiben sie euch.": own One More Bag version with a contact button, demo "Sonnhaus Immobilien" (`play.blorbix.games/demo-makler/`, text link), request form (tenant `blorbix-firmen`, segment `firmen-edition`, double opt-in, `?via=` partner as attribute `partner`, `?ref=` content source as attribute `ref`). Pricing: pilot places (counter `#frei`, now 6, edited by hand), otherwise 990 € zzgl. USt. Open points for Jens render as `<span class="todo">[JENS: …]</span>` (test-enforced) |
 | `docs/partner/index.html`, `docs/en/partner/index.html` | Partner pages: €300 per paid One More Bag order, €1,500 per brand-new game; each further order within 12 months of the company's first payment earns again, paid monthly at the earliest 30 days after each payment. Sign-up and links live in the affiliate service (`partner.blorbix.games/p/one-more-bag-firmen`, repo `affiliate`); this site has no partner form. |
