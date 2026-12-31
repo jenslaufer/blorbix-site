@@ -426,6 +426,14 @@ test('widerruf: statutory model text for digital content, early expiry, model fo
   assert.doesNotMatch(html, /Rücksendung|zurückzusenden/);
 });
 
+test('widerruf: every game that sells has its own online withdrawal link', () => {
+  const html = read('widerruf.html');
+  for (const [app, name] of [['one-more-bag-0660be', 'One More Bag'], ['one-more-lap-72f55c', 'One More Lap']]) {
+    const url = `https://pay.extcharge.com/extension/${app}/withdraw`;
+    assert.ok(html.includes(`<a href="${url}">${url}</a> (${name})`), name);
+  }
+});
+
 test('agb: seller, contract, gross prices, Stripe, delivery, minors, withdrawal link', () => {
   const html = read('agb.html');
   for (const part of [/Solytics GmbH/, /Vertragsschluss/, /inklusive Umsatzsteuer/, /Stripe/,
