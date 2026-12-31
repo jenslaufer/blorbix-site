@@ -403,13 +403,16 @@ test('company and partner pages: [JENS: …] only inside a .todo placeholder', (
   }
 });
 
+// Games with a shop: each has its own withdrawal page at ExtCharge.
+const SELLING = [['one-more-bag-0660be', 'One More Bag'], ['one-more-lap-72f55c', 'One More Lap']];
+
 // Purchase terms: ExtCharge's Checkout links both pages in the withdrawal waiver (consent text).
 test('every page links AGB and Widerrufsbelehrung in the footer', () => {
   for (const page of pages) {
     const footer = read(page).match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
     assert.match(footer, /href="\/agb\.html"/, page);
     assert.match(footer, /href="\/widerruf\.html"/, page);
-    assert.match(footer, /href="https:\/\/pay\.extcharge\.com\/extension\/[^"]+\/withdraw"( lang="de")?>Vertrag widerrufen</, page);
+    for (const [app, name] of SELLING) assert.match(footer, new RegExp(`href="https://pay\\.extcharge\\.com/extension/${app}/withdraw"( lang="de")?>Vertrag widerrufen: ${name}<`), page);
   }
 });
 
@@ -428,7 +431,7 @@ test('widerruf: statutory model text for digital content, early expiry, model fo
 
 test('widerruf: every game that sells has its own online withdrawal link', () => {
   const html = read('widerruf.html');
-  for (const [app, name] of [['one-more-bag-0660be', 'One More Bag'], ['one-more-lap-72f55c', 'One More Lap']]) {
+  for (const [app, name] of SELLING) {
     const url = `https://pay.extcharge.com/extension/${app}/withdraw`;
     assert.ok(html.includes(`<a href="${url}">${url}</a> (${name})`), name);
   }
@@ -585,7 +588,7 @@ test('sitemap lists every indexable page, each file exists, hreflang pairs inclu
 
 test('English pages mark German link text with lang="de"', () => {
   for (const page of ['en/index.html', 'en/firmen/index.html', 'en/firmen/confirmed/index.html']) {
-    assert.match(read(page), /<a href="https:\/\/pay\.extcharge\.com\/[^"]+\/withdraw" lang="de">Vertrag widerrufen<\/a>/, page);
+    assert.equal(read(page).match(/<a href="https:\/\/pay\.extcharge\.com\/[^"]+\/withdraw" lang="de">Vertrag widerrufen: /g)?.length, SELLING.length, page);
   }
 });
 
